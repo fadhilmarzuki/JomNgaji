@@ -97,6 +97,14 @@ html[data-theme=dark] #reader .rh{background:#050807}
 #markBtn.done{background:var(--card2);color:var(--ok);border:1.5px solid var(--ok)}
 .rtools{display:flex;gap:6px;justify-content:center;overflow-x:auto;padding:6px 10px;background:var(--card);border-top:1px solid var(--line)}
 .rtools button{border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:10px;padding:6px 11px;font-weight:700;cursor:pointer;min-height:38px}
+#aubar{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--pri2);color:#fff}
+#aubar button{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:12px;min-width:42px;height:42px;font-size:18px;cursor:pointer}
+#aubar button.pp{background:#f3cd75;color:#3a2a06;min-width:50px;font-size:20px}
+#aubar .grow{min-width:0;cursor:pointer;line-height:1.2;padding:0 4px}
+#aubar b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#aubar small{display:block;font-size:11.5px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#qpage .ay.playing{background:rgba(232,176,46,.28);border-radius:6px;box-shadow:0 0 0 2px rgba(232,176,46,.35)}
+#auBtn.on{background:#f3cd75;color:#3a2a06;border-color:#f3cd75}
 #tjBtn.on,#trBtn.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 #trbox{max-width:700px;margin:18px auto 0;font-family:system-ui;color:var(--tx)}
 #trbox .th{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;border-top:1px solid var(--line);padding-top:12px;margin-bottom:6px}
@@ -156,7 +164,7 @@ mark.hlw{background:rgba(232,176,46,.45);color:inherit;border-radius:6px;padding
 .list .no{width:34px;height:34px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:none}
 .list .ar{font-family:"Hafs";font-size:22px;direction:rtl}
 #toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#18231e;color:#fff;padding:10px 16px;border-radius:14px;font-size:14.5px;opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:88vw;text-align:center}
-body.rd #toast{bottom:calc(150px + env(safe-area-inset-bottom))}
+body.rd #toast{bottom:calc(215px + env(safe-area-inset-bottom))}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 /* juz grid */
 .jgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}
@@ -259,7 +267,16 @@ html[data-theme=dark] .jgrid button.me{border-color:#fff}
     <button class="ib" onclick="jumpMenu()" aria-label="Cari">☰</button>
   </div>
   <div id="rbody"><div id="qpage"></div><div id="tjleg"></div><div id="trbox"></div><div class="pgnum" id="pgnum"></div></div>
+  <div id="aubar" class="hide">
+    <button onclick="auStep(-1)" aria-label="Ayat sebelum">⏮</button>
+    <button onclick="auToggle()" id="auPP" class="pp" aria-label="Main/jeda">⏸</button>
+    <button onclick="auStep(1)" aria-label="Ayat seterusnya">⏭</button>
+    <div class="grow" onclick="auMenu()"><b id="auT">…</b><small id="auS"></small></div>
+    <button onclick="auMenu()" id="auRep" aria-label="Tetapan audio">⚙️</button>
+    <button onclick="auStop()" aria-label="Henti">✕</button>
+  </div>
   <div class="rtools">
+    <button onclick="auStart()" data-i="rListen" id="auBtn"></button>
     <button onclick="fontStep(-1)">A−</button>
     <button onclick="fontStep(1)">A+</button>
     <button onclick="cycleTheme()" id="thBtn">🌙 Malam</button>
@@ -294,8 +311,9 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast(L
 if(!S.tj)S.tj={on:false,off:{asli:true},solo:null};
 if(!S.tr)S.tr={lang:null,page:true};
 if(!S.lang)S.lang="ms";
+if(!S.au)S.au={rec:"minshawi",rep:1,rate:1,stop:"none"};
 function L(ms,en){return S.lang==="en"?en:ms}
-const STATIC={spAyah:['"Dan sesungguhnya Kami telah memudahkan al-Quran untuk peringatan, maka adakah sesiapa yang mahu mengambil peringatan?" — al-Qamar 54:17','"And We have certainly made the Quran easy to remember, so is there any who will remember?" — al-Qamar 54:17'],spSkip:["Ketik untuk teruskan","Tap to continue"],nHome:["Utama","Home"],nRead:["Baca","Read"],nSearch:["Cari","Search"],nTj:["Tajwid","Tajwid"],nGrp:["Khatam<br>Berkumpulan","Group<br>Khatam"],rPage:["🔢 M/s","🔢 Page"]};
+const STATIC={spAyah:['"Dan sesungguhnya Kami telah memudahkan al-Quran untuk peringatan, maka adakah sesiapa yang mahu mengambil peringatan?" — al-Qamar 54:17','"And We have certainly made the Quran easy to remember, so is there any who will remember?" — al-Qamar 54:17'],spSkip:["Ketik untuk teruskan","Tap to continue"],nHome:["Utama","Home"],nRead:["Baca","Read"],nSearch:["Cari","Search"],nTj:["Tajwid","Tajwid"],nGrp:["Khatam<br>Berkumpulan","Group<br>Khatam"],rPage:["🔢 M/s","🔢 Page"],rListen:["▶ Dengar","▶ Listen"]};
 function applyStatic(){document.documentElement.lang=S.lang==="en"?"en":"ms";document.querySelectorAll("[data-i]").forEach(e=>{const v=STATIC[e.dataset.i];if(v)e.innerHTML=S.lang==="en"?v[1]:v[0]});const b=$("#lgBtn");if(b)b.textContent=S.lang==="en"?"EN":"BM"}
 function setLang(l){const prev=S.lang;S.lang=l;if(!S.tr.lang||S.tr.lang===(prev==="en"?"en":"ms"))S.tr.lang=l==="en"?"en":"ms";save();applyStatic();applyTheme();if(!$("#reader").classList.contains("hide"))drawPage(true);go(cur);if(S.tr.lang)trLoad(S.tr.lang).catch(()=>{})}
 function langToggle(){setLang(S.lang==="en"?"ms":"en");toast(L("Bahasa: Melayu","Language: English"))}
@@ -454,14 +472,15 @@ function checkKhatam(){const g=S.goal;if(g&&g.type==="khatam"&&!g.done&&g.page>=
    ===================================================================== */
 let rp=1,openedAt=0,selAy=null;
 async function openReader(p){$("#reader").classList.remove("hide");document.body.style.overflow="hidden";document.body.classList.add("rd");history.pushState({r:1},"");if(!Q){$("#qpage").innerHTML=`<div style="text-align:center;padding:60px 0;font-family:system-ui">${L("⏳ Memuatkan mushaf…","⏳ Loading the mushaf…")}</div>`;await loadQ()}rp=Math.max(1,Math.min(NP,p||nextPage()));drawPage()}
-function closeReader(fromPop){$("#reader").classList.add("hide");document.body.style.overflow="";document.body.classList.remove("rd");if(!fromPop&&history.state&&history.state.r){skipPop++;history.back()}render()}
+function closeReader(fromPop){if(AU.on)auStop();$("#reader").classList.add("hide");document.body.style.overflow="";document.body.classList.remove("rd");if(!fromPop&&history.state&&history.state.r){skipPop++;history.back()}render()}
 function fontPx(){if(S.font)return S.font;return Math.max(20,Math.min(34,Math.round(Math.min(innerWidth,700)/17)))}
 function fontStep(d){S.font=Math.max(16,Math.min(56,fontPx()+d*2));save();drawPage(true);toast(L(`Saiz tulisan ${S.font}px · muka surat kekal ${rp}`,`Font size ${S.font}px · still page ${rp}`))}
 function drawPage(keepScroll){const qp=$("#qpage"),page=Q.p[rp-1];let h="";
   for(const a of page){const [s,n,txt]=a;
     if(n===1){h+=`<div class="sh">سُورَةُ ${Q.s[s-1][0]}</div>`;if(s!==1&&s!==9)h+=`<div class="basm">${Q.p[0][0][2].replace(/\s*[\u00a0]?[٠-٩]+$/,"")}</div>`}
     const bm=S.bm&&S.bm.s===s&&S.bm.a===n;
-    h+=`<span class="ay${bm?" bm":""}" data-s="${s}" data-a="${n}">${S.tj.on||(HL&&HL.s===s&&HL.a===n)?tjAyah(txt,s,n):txt}</span> `}
+    const pl=AU.on&&AU.s===s&&AU.a===n;
+    h+=`<span class="ay${bm?" bm":""}${pl?" playing":""}" data-s="${s}" data-a="${n}">${S.tj.on||(HL&&HL.s===s&&HL.a===n)?tjAyah(txt,s,n):txt}</span> `}
   qp.innerHTML=h;tjLegend();trRender();$("#tjBtn").classList.toggle("on",S.tj.on);qp.classList.toggle("ctr",rp<=2);const fp=fontPx();qp.style.fontSize=fp+"px";qp.style.lineHeight=rp<=2?"2.4":"2.15";
   const s0=Q.s[page[0][0]-1];$("#rSurah").textContent="Surah "+s0[1];$("#rInfo").textContent=`${L("Muka surat","Page")} ${rp}, Juz' ${juzOf(rp)}`;$("#pgnum").textContent=`— ${rp} —`;
   if(!keepScroll)$("#rbody").scrollTop=0;
@@ -483,7 +502,7 @@ function recordRead(p,auto){addLog(p);let msg=auto?L(`✓ m/s ${p} ditanda dibac
   toast(msg);checkKhatam();checkCoverage()}
 function toggleBm(){if(S.bm&&S.bm.p===rp&&!selAy){S.bm=null;save();drawPage(true);toast(L("Penanda dibuang","Bookmark removed"));return}
   const a=selAy||Q.p[rp-1][0];S.bm={p:rp,s:+a[0],a:+a[1]};save();drawPage(true);toast(`🔖 ${L("Penanda","Bookmark")}: ${Q.s[S.bm.s-1][1]} ${L("ayat","verse")} ${S.bm.a}`)}
-$("#qpage").addEventListener("click",e=>{const tw=e.target.closest(".tw");if(tw&&S.tj.on){tjWordInfo(tw);return}const el=e.target.closest(".ay");if(!el)return;document.querySelectorAll(".ay.sel").forEach(x=>x!==el&&x.classList.remove("sel"));el.classList.toggle("sel");selAy=el.classList.contains("sel")?[el.dataset.s,el.dataset.a]:null;if(selAy&&S.tr.lang){trAyahSheet(+el.dataset.s,+el.dataset.a);return}if(selAy)toast(`${Q.s[selAy[0]-1][1]} : ${L("ayat","verse")} ${selAy[1]} · ${L("tekan 🔖 untuk penanda","tap 🔖 to bookmark")}`,1800)});
+$("#qpage").addEventListener("click",e=>{const tw=e.target.closest(".tw");if(tw&&S.tj.on){tjWordInfo(tw);return}const el=e.target.closest(".ay");if(!el)return;document.querySelectorAll(".ay.sel").forEach(x=>x!==el&&x.classList.remove("sel"));el.classList.toggle("sel");selAy=el.classList.contains("sel")?[el.dataset.s,el.dataset.a]:null;if(selAy&&S.tr.lang){trAyahSheet(+el.dataset.s,+el.dataset.a);return}if(selAy)toast(`${Q.s[selAy[0]-1][1]} : ${L("ayat","verse")} ${selAy[1]} · ${L("tekan 🔖 untuk penanda · ▶ Dengar untuk audio","tap 🔖 to bookmark · ▶ Listen for audio")}`,2200)});
 // leret: ke kanan = seterusnya (seperti menyelak mushaf), ke kiri = sebelum
 (function(){let x0=null,y0=0,t0=0;const b=$("#rbody");b.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
   b.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6&&Date.now()-t0<700)turn(dx>0?1:-1)},{passive:true})})();
@@ -495,6 +514,54 @@ function jmFilter(){const q=($("#jmQ").value||"").toLowerCase().replace(/[^a-z0-
   if(jmT==="s")Q.s.forEach((s,i)=>{const nm=s[1].normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");if(q&&!nm.includes(q)&&String(i+1)!==q)return;h+=`<button onclick="closeModal();rp=${s[3]};drawPage()"><span class="no">${i+1}</span><div class="grow"><b>${esc(s[1])}</b><div class="mut" style="font-size:12.5px">${s[2]} ${L("ayat","verses")} · ${L("m/s","p.")} ${s[3]} · juz ${s[4]}</div></div><span class="ar">${s[0]}</span></button>`});
   else JUZ.forEach((p,i)=>{h+=`<button onclick="closeModal();rp=${p};drawPage()"><span class="no">${i+1}</span><div class="grow"><b>${L("Juzuk","Juz")} ${i+1}</b><div class="mut" style="font-size:12.5px">${L("m/s","p.")} ${jR(i+1).join("–")}</div></div>${S.grp&&S.grp.claims[i+1]!=null?`<span class="pill y">${L("Juzuk saya","My juz")}</span>`:""}</button>`});
   $("#jmL").innerHTML=h}
+
+/* =====================================================================
+   AUDIO MURATTAL — setiap ayat (everyayah.com, sandaran cdn.islamic.network)
+   ===================================================================== */
+const RECS={minshawi:["Muhammad Siddiq al-Minshawi","Minshawy_Murattal_128kbps","ar.minshawi"],husary:["Mahmoud Khalil al-Husary","Husary_128kbps","ar.husary"],alafasy:["Mishary Rashid al-Afasy","Alafasy_128kbps","ar.alafasy"],abdulbasit:["Abdul Basit Abdus Samad (Murattal)","Abdul_Basit_Murattal_192kbps","ar.abdulbasitmurattal"],sudais:["Abdurrahman as-Sudais","Abdurrahmaan_As-Sudais_192kbps","ar.abdurrahmaansudais"],muaiqly:["Maher al-Muaiqly","Maher_AlMuaiqly_64kbps","ar.mahermuaiqly"]};
+const AU={on:false,s:1,a:1,basm:false,rep:0,el:new Audio(),pre:new Audio(),src:0,stopAt:null,err:0};
+AU.el.preload="auto";
+const p3=n=>String(n).padStart(3,"0");
+function auUrls(s,a){const r=RECS[S.au.rec]||RECS.minshawi;const g=gIdx(s,a)+1;return [`https://everyayah.com/data/${r[1]}/${p3(s)}${p3(a)}.mp3`,`https://cdn.islamic.network/quran/audio/128/${r[2]}/${g}.mp3`,`https://cdn.islamic.network/quran/audio/64/${r[2]}/${g}.mp3`]}
+function ayCount(s){return Q.s[s-1][2]}
+function auNext(s,a){if(a<ayCount(s))return [s,a+1];if(s<114)return [s+1,1];return null}
+function auPrev(s,a){if(a>1)return [s,a-1];if(s>1)return [s-1,ayCount(s-1)];return null}
+function auCur(){return AU.basm?[1,1]:[AU.s,AU.a]}
+function auLoad(){const [s,a]=auCur();AU.src=0;AU.el.src=auUrls(s,a)[0];AU.el.playbackRate=S.au.rate||1;const p=AU.el.play();if(p)p.catch(e=>{if(e&&e.name==="NotAllowedError"){AU.paused=true;auUI()}});auUI();auPreload()}
+function auPreload(){const n=AU.basm?[AU.s,AU.a]:auNext(AU.s,AU.a);if(n){AU.pre.preload="auto";AU.pre.src=auUrls(n[0],n[1])[0]}}
+AU.el.addEventListener("error",()=>{if(!AU.on)return;const [s,a]=auCur();const u=auUrls(s,a);AU.src++;if(AU.src<u.length){AU.el.src=u[AU.src];AU.el.play().catch(()=>{})}else{toast(L("Audio tidak dapat dimainkan. Semak sambungan internet.","Audio could not play. Check your internet connection."),3500);auStop()}});
+AU.el.addEventListener("ended",()=>{if(!AU.on)return;
+  if(AU.basm){AU.basm=false;auLoad();return}
+  const rep=+S.au.rep;AU.rep++;if(rep===0||AU.rep<rep){AU.el.currentTime=0;AU.el.play().catch(()=>{});auUI();return}
+  AU.rep=0;
+  if(AU.stopAt&&AU.stopAt(AU.s,AU.a)){auStop(true);toast(L("⏹ Audio selesai","⏹ Audio finished"));return}
+  const n=auNext(AU.s,AU.a);if(!n){auStop(true);return}auGo(n[0],n[1])});
+AU.el.addEventListener("play",auUI);AU.el.addEventListener("pause",auUI);
+function auGo(s,a){AU.s=s;AU.a=a;AU.rep=0;AU.basm=(a===1&&s!==1&&s!==9);auFollow();auLoad()}
+function auFollow(){if($("#reader").classList.contains("hide"))return;const p=pageOf(AU.s,AU.a);if(p!==rp){rp=p;drawPage()}else{document.querySelectorAll(".ay.playing").forEach(x=>x.classList.remove("playing"));const el=document.querySelector(`.ay[data-s="${AU.s}"][data-a="${AU.a}"]`);if(el)el.classList.add("playing")}
+  const el=document.querySelector(".ay.playing");if(el)el.scrollIntoView({block:"center",behavior:"smooth"})}
+function auStopRule(){const st=S.au.stop,s0=AU.s,p0=pageOf(AU.s,AU.a),j0=juzOf(p0);
+  if(st==="page")return (s,a)=>{const n=auNext(s,a);return !n||pageOf(n[0],n[1])!==p0};
+  if(st==="surah")return (s,a)=>a===ayCount(s);
+  if(st==="juz")return (s,a)=>{const n=auNext(s,a);return !n||juzOf(pageOf(n[0],n[1]))!==j0};
+  return null}
+async function auPlayFrom(s,a){await loadQ();AU.on=true;AU.err=0;AU.paused=false;$("#aubar").classList.remove("hide");$("#auBtn").classList.add("on");AU.s=s;AU.a=a;AU.stopAt=auStopRule();auGo(s,a);auMedia()}
+function auStart(){if(AU.on){auToggle();return}const a=selAy?[+selAy[0],+selAy[1]]:[Q.p[rp-1][0][0],Q.p[rp-1][0][1]];auPlayFrom(a[0],a[1])}
+function auToggle(){if(!AU.on)return;if(AU.el.paused){AU.el.play().catch(()=>{})}else AU.el.pause();auUI()}
+function auStep(d){if(!AU.on)return;const n=d>0?auNext(AU.s,AU.a):auPrev(AU.s,AU.a);if(n)auGo(n[0],n[1])}
+function auStop(quiet){AU.on=false;AU.el.pause();AU.el.removeAttribute("src");AU.el.load();$("#aubar").classList.add("hide");$("#auBtn").classList.remove("on");document.querySelectorAll(".ay.playing").forEach(x=>x.classList.remove("playing"));try{navigator.mediaSession.playbackState="none"}catch(e){}}
+function auUI(){if(!AU.on)return;$("#auPP").textContent=AU.el.paused?"▶":"⏸";const sn=Q.s[AU.s-1][1];$("#auT").textContent=`${sn} ${AU.s}:${AU.a}${AU.basm?" · Basmalah":""}`;
+  const rep=+S.au.rep;$("#auS").textContent=`${RECS[S.au.rec][0]}${rep!==1?` · 🔁 ${rep===0?"∞":(AU.rep+1)+"/"+rep}`:""}${(S.au.rate||1)!==1?` · ${S.au.rate}×`:""}`;
+  try{navigator.mediaSession.playbackState=AU.el.paused?"paused":"playing";navigator.mediaSession.metadata=new MediaMetadata({title:`${sn} — ${L("ayat","verse")} ${AU.a}`,artist:RECS[S.au.rec][0],album:"JomNgaji",artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]})}catch(e){}}
+function auMedia(){try{const m=navigator.mediaSession;m.setActionHandler("play",()=>AU.el.play());m.setActionHandler("pause",()=>AU.el.pause());m.setActionHandler("nexttrack",()=>auStep(1));m.setActionHandler("previoustrack",()=>auStep(-1));m.setActionHandler("stop",()=>auStop())}catch(e){}}
+function auMenu(){const ch=(cur,v,lab,fn)=>`<button class="chip ${String(cur)===String(v)?"on":""}" onclick="${fn}">${lab}</button>`;
+  openModal(`<div class="mh"><b>${L("🎧 Tetapan audio","🎧 Audio settings")}</b><button onclick="closeModal()">✕</button></div>
+  <label class="f" style="margin-top:0">${L("Qari","Reciter")}</label><div class="list">${Object.entries(RECS).map(([k,v])=>`<button onclick="auSet('rec','${k}')"><span class="no">${S.au.rec===k?"✓":"🎙"}</span><div class="grow"><b>${v[0]}</b></div></button>`).join("")}</div>
+  <label class="f">${L("Ulang setiap ayat","Repeat each verse")}</label><div class="btns">${[1,2,3,5,10,0].map(n=>ch(S.au.rep,n,n===0?"∞":n+"×",`auSet('rep',${n})`)).join("")}</div>
+  <label class="f">${L("Kelajuan","Speed")}</label><div class="btns">${[0.75,0.9,1,1.15,1.25].map(n=>ch(S.au.rate||1,n,n+"×",`auSet('rate',${n})`)).join("")}</div>
+  <label class="f">${L("Berhenti selepas","Stop after")}</label><div class="btns">${[["none",L("Terus","Keep going")],["page",L("Muka surat ini","This page")],["surah",L("Surah ini","This surah")],["juz",L("Juzuk ini","This juz")]].map(([k,v])=>ch(S.au.stop,k,v,`auSet('stop','${k}')`)).join("")}</div>
+  <div class="mut" style="font-size:12.5px;margin-top:12px">${L("Audio dimainkan dari internet (everyayah.com / cdn.islamic.network). Ayat yang sedang dibaca ditanda kuning dan mushaf menyelak sendiri. Boleh dikawal dari skrin kunci telefon.","Audio streams from the internet (everyayah.com / cdn.islamic.network). The current verse is highlighted and the mushaf turns pages by itself. You can control it from the phone lock screen.")}</div>`)}
+function auSet(k,v){S.au[k]=v;save();if(k==="rate")AU.el.playbackRate=v;if(k==="stop"&&AU.on)AU.stopAt=auStopRule();if(k==="rec"&&AU.on){AU.rep=0;auLoad()}auUI();auMenu()}
 
 /* =====================================================================
    TERJEMAHAN (Melayu, Inggeris, Cina, Tamil)
@@ -515,7 +582,7 @@ async function trAyahSheet(s,a){if(!TRD[S.tr.lang])try{await trLoad(S.tr.lang)}c
   const ar=(Q.p.flat().find(x=>x[0]===s&&x[1]===a)||[])[2]||"";
   openModal(`<div class="mh"><b>${esc(Q.s[s-1][1])} · ${L("ayat","verse")} ${a}</b><button onclick="closeModal()">✕</button></div><div style="font-family:Hafs;direction:rtl;text-align:justify;font-size:${Math.min(30,fontPx())}px;line-height:2.1;background:var(--pg);color:var(--pgtx);border-radius:14px;padding:6px 14px">${S.tj.on?tjAyah(ar,s,a):ar}</div>
   <div lang="${S.tr.lang}" style="font-size:16.5px;line-height:1.6;margin-top:12px">${esc(trText(s,a))}</div><div class="mut" style="font-size:12px;margin-top:6px">${TR[S.tr.lang][0]} — ${TR[S.tr.lang][1]}</div>
-  <div class="btns" style="margin-top:12px"><button class="btn sm" onclick="selAy=['${s}','${a}'];closeModal();toggleBm()">${L("🔖 Penanda di ayat ini","🔖 Bookmark this verse")}</button><button class="btn sm" onclick="trShare(${s},${a})">${L("📤 Kongsi","📤 Share")}</button></div>`)}
+  <div class="btns" style="margin-top:12px"><button class="btn sm" onclick="selAy=['${s}','${a}'];closeModal();toggleBm()">${L("🔖 Penanda di ayat ini","🔖 Bookmark this verse")}</button><button class="btn pri sm" onclick="closeModal();auPlayFrom(${s},${a})">${L("▶ Dengar dari ayat ini","▶ Listen from here")}</button><button class="btn sm" onclick="trShare(${s},${a})">${L("📤 Kongsi","📤 Share")}</button></div>`)}
 function trShare(s,a){const ar=(Q.p.flat().find(x=>x[0]===s&&x[1]===a)||[])[2]||"";const t=`${ar}\n\n"${trText(s,a)}"\n— ${Q.s[s-1][1]} ${s}:${a}\n\n(${L("Dikongsi melalui JomNgaji","Shared via JomNgaji")})`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(t);toast(L("Disalin ✓","Copied ✓"))}}
 
 /* =====================================================================
@@ -737,7 +804,7 @@ function exportData(){const a=document.createElement("a");a.href=URL.createObjec
 function importData(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.log))throw 0;S=Object.assign({},DEF,d);save();toast(L("Data dipulihkan ✓","Data restored ✓"));applyStatic();go("home")}).catch(()=>toast(L("Fail tidak sah","Invalid file")))}
 
 /* ---------- modal & perayaan ---------- */
-function openModal(h){$("#sheet").innerHTML=h;$("#modal").classList.add("on");$("#sheet").scrollTop=0;history.pushState({m:1},"")}
+function openModal(h){const was=$("#modal").classList.contains("on");const sc=$("#sheet").scrollTop;$("#sheet").innerHTML=h;$("#modal").classList.add("on");$("#sheet").scrollTop=was?sc:0;if(!was)history.pushState({m:1},"")}
 let skipPop=0;
 function closeModal(fromPop){if(!$("#modal").classList.contains("on"))return;$("#modal").classList.remove("on");$("#sheet").innerHTML="";if(!fromPop&&history.state&&history.state.m){skipPop++;history.back()}}
 window.addEventListener("popstate",()=>{if(skipPop){skipPop--;return}if($("#modal").classList.contains("on"))closeModal(true);else if(!$("#reader").classList.contains("hide"))closeReader(true)});
