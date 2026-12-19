@@ -132,9 +132,10 @@ html[data-theme=dark] .jgrid button.me{border-color:#fff}
 #splash h1{font-size:38px;margin:26px 0 2px;letter-spacing:.5px}
 #splash .ayah{font-family:"Hafs";font-size:24px;direction:rtl;margin-top:22px;line-height:2;color:#f6e7bd}
 #splash .tr{font-size:14px;opacity:.85;max-width:340px}
+#splash .spbar{width:140px;height:3px;background:rgba(255,255,255,.2);border-radius:3px;margin:8px auto 0;overflow:hidden}#splash .spbar i{display:block;height:100%;width:100%;background:#f3cd75;transform-origin:left;animation:spb 7s linear forwards}@keyframes spb{from{transform:scaleX(0)}}
 #splash .skip{position:absolute;bottom:calc(26px + env(safe-area-inset-bottom));font-size:13px;opacity:.6}
 #onb{position:fixed;inset:0;z-index:95;background:radial-gradient(circle at 50% 20%,#14805a,#062a1f 75%);color:#fff;display:flex;flex-direction:column;padding:calc(20px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom))}
-#onb .slide{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#onb .slide{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #onb h2{font-size:27px;margin:18px 0 6px}
 #onb p{opacity:.88;max-width:360px;margin:6px auto}
 #onb .big{font-size:74px;line-height:1}
@@ -165,7 +166,7 @@ html[data-theme=dark] .jgrid button.me{border-color:#fff}
   <div class="fade" style="animation-delay:.6s;opacity:.85" id="spGreet">Istiqamah bersama al-Quran</div>
   <div class="ayah fade" style="animation-delay:1s">وَلَقَدۡ يَسَّرۡنَا ٱلۡقُرۡءَانَ لِلذِّكۡرِ فَهَلۡ مِن مُّدَّكِرٖ</div>
   <div class="tr fade" style="animation-delay:1.3s">"Dan sesungguhnya Kami telah memudahkan al-Quran untuk peringatan, maka adakah sesiapa yang mahu mengambil peringatan?" — al-Qamar 54:17</div>
-  <div class="skip">Ketik untuk teruskan</div>
+  <div class="skip">Ketik untuk teruskan<div class="spbar"><i></i></div></div>
 </div>
 
 <!-- ============ ONBOARDING ============ -->
@@ -568,9 +569,17 @@ function drawOnb(){const dots=`<div class="dots">${[0,1,2,3].map(i=>`<i class="$
     <p style="font-size:13px;opacity:.7;margin-top:14px">"Sesungguhnya setiap amalan itu bergantung kepada niat."</p></div>${dots}<button class="btn blk" style="background:rgba(255,255,255,.12);color:#fff" onclick="ob=2;drawOnb()">Langkau</button>`;
   if(ob===2)h=`<div class="slide"><div class="big">👤</div><h2>Siapa nama anda?</h2><p>Digunakan untuk sapaan dan dipaparkan kepada ahli kumpulan khatam.</p><input class="i" id="obN" placeholder="Nama anda" value="${esc(S.name)}" style="margin-top:16px" onkeydown="if(event.key==='Enter'){obName()}"></div>${dots}<button class="btn gold blk" onclick="obName()">Seterusnya ›</button>`;
   if(ob===3){const ram=ramadanRange();h=`<div class="slide"><div class="big">🎯</div><h2>Pilih sasaran pertama</h2><p>Boleh diubah bila-bila masa.</p><div class="btns" style="justify-content:center;margin-top:14px;max-width:380px">
-    ${[["daily5","📆 5 m/s sehari"],["khatam30","📅 Khatam 30 hari"],["khatam120","📅 Khatam 4 bulan"],...(ram?[["ram","🌙 Khatam Ramadan"]]:[]),["none","🔍 Nanti dulu"]].map(([k,v])=>`<button class="chip ${obGoal===k?"on":""}" onclick="obGoal='${k}';drawOnb()">${v}</button>`).join("")}</div>
-    <p style="font-size:14px;margin-top:16px;opacity:.85">${{daily5:"Satu khatam dalam ±4 bulan.",khatam30:"±21 m/s sehari — kira-kira 4 m/s selepas setiap solat fardu.",khatam120:"±5 m/s sehari.",ram:ram?`Ramadan dijangka ${fmtD(ram[0])} – ${fmtD(ram[1])}. ±21 m/s sehari.`:"",none:"JomNgaji akan menganalisa corak bacaan anda dahulu."}[obGoal]}</p></div>${dots}<button class="btn gold blk" onclick="obFinish()">Bismillah, mula ›</button>`}
-  $("#onb").innerHTML=h;if(ob===1)holdSetup()}
+    ${[["daily5","📆 5 m/s sehari (±4 bulan)"],["khatam30","📅 Khatam 30 hari"],...(ram?[["ram","🌙 Khatam Ramadan"]]:[]),["custom","✏️ Tetapkan sendiri"],["none","🔍 Nanti dulu"]].map(([k,v])=>`<button class="chip ${obGoal===k?"on":""}" onclick="obGoal='${k}';drawOnb()">${v}</button>`).join("")}</div>
+    <p style="font-size:14px;margin-top:16px;opacity:.85">${{daily5:"5 m/s sehari = satu khatam setiap ±4 bulan (±1 m/s selepas setiap solat fardu).",khatam30:"±21 m/s sehari — kira-kira 4 m/s selepas setiap solat fardu.",ram:ram?`Ramadan dijangka ${fmtD(ram[0])} – ${fmtD(ram[1])}. ±21 m/s sehari.`:"",none:"JomNgaji akan menganalisa corak bacaan anda dahulu.",custom:""}[obGoal]}</p>${obGoal==="custom"?obCustom():""}</div>${dots}<button class="btn gold blk" onclick="obFinish()">Bismillah, mula ›</button>`}
+  $("#onb").innerHTML=h;if(ob===1)holdSetup();if(ob===3)obCalc()}
+let obC={mode:"k",n:1,u:"tahun",pg:3};
+function obCustom(){const c=obC;return `<div class="feat" style="flex-direction:column;gap:10px;margin-top:4px">
+  <div class="btns"><button class="chip ${c.mode==="k"?"on":""}" onclick="obC.mode='k';drawOnb()">📅 Khatam dalam tempoh</button><button class="chip ${c.mode==="d"?"on":""}" onclick="obC.mode='d';drawOnb()">📆 M/s sehari</button></div>
+  ${c.mode==="k"?`<div class="row" style="font-size:16px;gap:8px"><span style="white-space:nowrap;font-size:15px">Khatam setiap</span><input class="i" type="number" min="1" max="99" value="${c.n}" style="width:62px;flex:none;font-size:18px;padding:8px" oninput="obC.n=Math.max(1,+this.value||1);obCalc()"><select class="i" style="flex:1;min-width:0;width:auto;font-size:17px;padding:8px;background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)" onchange="obC.u=this.value;obCalc()">${["hari","minggu","bulan","tahun"].map(u=>`<option ${c.u===u?"selected":""} style="color:#000">${u}</option>`).join("")}</select></div>`
+  :`<div class="row"><input class="i" type="number" min="1" max="604" value="${c.pg}" style="width:90px;font-size:18px;padding:8px" oninput="obC.pg=Math.max(1,+this.value||1);obCalc()"><span>muka surat sehari</span></div>`}
+  <div id="obCalc" style="font-size:14px;opacity:.9"></div></div>`}
+function obDays(){const c=obC;return Math.max(1,c.n*{hari:1,minggu:7,bulan:30,tahun:365}[c.u])}
+function obCalc(){const el=$("#obCalc");if(!el)return;const c=obC;el.innerHTML=c.mode==="k"?`≈ <b>${Math.ceil(NP/obDays())} m/s sehari</b> · khatam sebelum ${fmtD(addD(today(),obDays()-1))}`:`≈ satu khatam setiap <b>${Math.ceil(NP/c.pg)} hari</b> (${(NP/c.pg/30).toFixed(1)} bulan)`}
 function holdSetup(){const b=$("#holdB"),c=$("#holdC");let t0=0,raf=0,done=false;const D=1800;
   const step=()=>{const p=Math.min(1,(Date.now()-t0)/D);c.style.strokeDashoffset=490*(1-p);if(p>=1){done=true;vib([40,30,80]);$("#holdL").innerHTML="✓ Niat dipasang<br><small>Bismillah</small>";confetti();setTimeout(()=>{ob=2;drawOnb()},1300);return}raf=requestAnimationFrame(step)};
   const start=e=>{e.preventDefault();if(done)return;t0=Date.now();vib(15);$("#holdL").textContent="Tahan…";raf=requestAnimationFrame(step)};
@@ -582,11 +591,12 @@ function obFinish(){const t=today(),ram=ramadanRange();
   else if(obGoal==="khatam30")S.goal={type:"khatam",label:"Khatam 30 hari",start:t,end:addD(t,29),startPage:1,endPage:NP,page:0};
   else if(obGoal==="khatam120")S.goal={type:"khatam",label:"Khatam 4 bulan",start:t,end:addD(t,119),startPage:1,endPage:NP,page:0};
   else if(obGoal==="ram"&&ram)S.goal={type:"khatam",label:"Khatam Ramadan",start:ram[0],end:ram[1],startPage:1,endPage:NP,page:0};
+  else if(obGoal==="custom"){if(obC.mode==="d")S.goal={type:"daily",daily:obC.pg,start:t};else{const d=obDays();S.goal={type:"khatam",label:`Khatam ${obC.n} ${obC.u}`,start:t,end:addD(t,d-1),startPage:1,endPage:NP,page:0}}}
   S.onb=true;save();$("#onb").classList.add("hide");go("home");toast(S.name?`Bismillah, ${esc(S.name)} 🤲`:"Bismillah 🤲",3000)}
 
 /* ---------- mula ---------- */
 $("#spGreet").textContent=S.name?`${greetWord()}, ${S.name}`:"Istiqamah bersama al-Quran";
-setTimeout(hideSplash,3000);
+setTimeout(hideSplash,7000);
 go("home");loadQ().then(()=>{if(cur==="home")renderHome()});
 checkLink();window.addEventListener("hashchange",checkLink);
 if(S.grp){grpLoad();if(S.grp.pending)grpSync()}
