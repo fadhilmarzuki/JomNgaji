@@ -95,6 +95,30 @@ html[data-theme=dark] #reader .rh{background:#050807}
 #markBtn.done{background:var(--card2);color:var(--ok);border:1.5px solid var(--ok)}
 .rtools{display:flex;gap:6px;justify-content:center;padding:6px 10px;background:var(--card);border-top:1px solid var(--line)}
 .rtools button{border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:10px;padding:6px 11px;font-weight:700;cursor:pointer;min-height:38px}
+#tjBtn.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+#tjleg{max-width:700px;margin:14px auto 0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-family:system-ui}
+#tjleg button{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:99px;padding:4px 10px 4px 8px;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none}
+#qpage .tw{cursor:pointer}
+.mmap .br{border-left:3px solid var(--bc);margin:0 0 14px 6px;padding:0 0 0 12px}
+.mmap .bh{display:inline-block;padding:5px 11px;border-radius:10px;background:var(--bc);color:#fff;font-weight:800;font-size:14.5px;margin-bottom:6px}
+.mmap .nd{position:relative;margin:6px 0 6px 8px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14.5px}
+.mmap .nd:before{content:"";position:absolute;left:-21px;top:50%;width:20px;border-top:1.5px solid var(--bc)}
+.mmap .nd small{margin-left:auto;color:var(--mut);font-size:12px;white-space:nowrap}
+.rc{border-left:5px solid var(--rc)}
+.rc .rr{display:grid;grid-template-columns:82px minmax(0,1fr);gap:6px;font-size:14px;margin-top:6px}
+.rc .rr b{color:var(--mut);font-weight:700;font-size:13px}
+.rc .ar{font-family:Hafs;direction:rtl;font-size:22px;line-height:1.8}
+.rc .ex{display:flex;flex-direction:column;gap:4px}
+.rc .ex button{border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:10px;padding:2px 10px;display:flex;align-items:center;gap:8px;cursor:pointer;justify-content:space-between}
+.rc .ex button span:first-child{font-family:Hafs;font-size:22px;direction:rtl}
+.rc .ex button small{color:var(--mut);font-size:11.5px}
+.sw{position:relative;width:50px;height:30px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw i{position:absolute;inset:0;background:var(--card2);border:1px solid var(--line);border-radius:30px;transition:.2s;cursor:pointer}
+.sw i:before{content:"";position:absolute;width:24px;height:24px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw input:checked+i{background:var(--pri);border-color:var(--pri)}
+.sw input:checked+i:before{transform:translateX(20px)}
 .pgnum{text-align:center;font-size:14px;color:var(--mut);margin-top:18px;font-family:system-ui}
 /* modal */
 #modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
@@ -187,12 +211,14 @@ html[data-theme=dark] .jgrid button.me{border-color:#fff}
 <main>
   <section id="p-home"></section>
   <section id="p-grp" class="hide"></section>
+  <section id="p-tj" class="hide"></section>
   <section id="p-set" class="hide"></section>
 </main>
 
 <nav class="bot">
   <button data-p="home" class="on" onclick="go('home')"><span>🏠</span>Utama</button>
   <button data-p="baca" onclick="openReader()"><span>📖</span>Baca</button>
+  <button data-p="tj" onclick="go('tj')"><span>🎨</span>Tajwid</button>
   <button data-p="grp" onclick="go('grp')"><span>🤝</span>Kumpulan</button>
   <button data-p="set" onclick="go('set')"><span>⚙️</span>Tetapan</button>
 </nav>
@@ -205,12 +231,13 @@ html[data-theme=dark] .jgrid button.me{border-color:#fff}
     <button class="ib" onclick="toggleBm()" id="bmBtn" aria-label="Penanda">🔖</button>
     <button class="ib" onclick="jumpMenu()" aria-label="Cari">☰</button>
   </div>
-  <div id="rbody"><div id="qpage"></div><div class="pgnum" id="pgnum"></div></div>
+  <div id="rbody"><div id="qpage"></div><div id="tjleg"></div><div class="pgnum" id="pgnum"></div></div>
   <div class="rtools">
     <button onclick="fontStep(-1)">A−</button>
     <button onclick="fontStep(1)">A+</button>
     <button onclick="cycleTheme()" id="thBtn">🌙 Malam</button>
     <button onclick="gotoPrompt()">🔢 M/s</button>
+    <button onclick="tjToggle()" id="tjBtn">🎨 Tajwid</button>
   </div>
   <div id="rfoot">
     <button class="nav" onclick="turn(1)" aria-label="Muka surat seterusnya">‹</button>
@@ -222,6 +249,7 @@ html[data-theme=dark] .jgrid button.me{border-color:#fff}
 <div id="modal" onclick="if(event.target===this)closeModal()"><div id="sheet"></div></div>
 <div id="toast"></div>
 
+<script src="tajwid.js"></script>
 <script>
 /* =====================================================================
    JomNgaji v1 — PWA satu fail. Data teks: KFGQPC Hafs (quran.json)
@@ -230,10 +258,11 @@ const API="https://script.google.com/macros/s/AKfycby5pL1AADW9SdYACMtgO2gcOYkpYX
 const NP=604, KEY="jomngaji.v1";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const DEF={name:"",theme:"light",font:0,last:1,bm:null,log:[],goal:null,khatams:[],remind:"21:00",autoMark:true,uid:"",onb:false,grp:null,notified:""};
+const DEF={name:"",theme:"light",font:0,last:1,bm:null,log:[],goal:null,khatams:[],remind:"21:00",autoMark:true,uid:"",onb:false,grp:null,notified:"",tj:null};
 let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){S={...DEF}}
 if(!S.uid){S.uid="n"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Storan penuh")}}
+if(!S.tj)S.tj={on:false,off:{asli:true},solo:null};
 save();
 function toast(m,ms=2600){const t=$("#toast");t.innerHTML=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),ms)}
 function vib(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
@@ -299,11 +328,11 @@ function pattern(){const m=dayMap(),t=today();let sum=0,act=0;for(let i=0;i<14;i
 
 /* ---------- navigasi ---------- */
 let cur="home";
-function go(p){cur=p;["home","grp","set"].forEach(x=>$("#p-"+x).classList.toggle("hide",x!==p));
+function go(p){cur=p;["home","tj","grp","set"].forEach(x=>$("#p-"+x).classList.toggle("hide",x!==p));
   document.querySelectorAll("nav.bot button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
-  const T={home:["JomNgaji",S.name?`Assalamualaikum, ${S.name}`:"Istiqamah bersama al-Quran"],grp:["Khatam Berkumpulan","Bahagi juzuk · saling memotivasi"],set:["Tetapan","Paparan · peringatan · data"]}[p];
+  const T={home:["JomNgaji",S.name?`Assalamualaikum, ${S.name}`:"Istiqamah bersama al-Quran"],grp:["Khatam Berkumpulan","Bahagi juzuk · saling memotivasi"],tj:["Ilmu Tajwid","Peta minda · jadual · warna dalam mushaf"],set:["Tetapan","Paparan · peringatan · data"]}[p];
   $("#hT").textContent=T[0];$("#hS").textContent=T[1];window.scrollTo(0,0);render()}
-function render(){if(cur==="home")renderHome();else if(cur==="grp")renderGrp();else if(cur==="set")renderSet()}
+function render(){if(cur==="tj")renderTj();else if(cur==="home")renderHome();else if(cur==="grp")renderGrp();else if(cur==="set")renderSet()}
 
 /* ---------- tema ---------- */
 const THEMES={light:"☀️ Cerah",sepia:"📜 Sepia",dark:"🌙 Malam"};
@@ -387,15 +416,15 @@ function checkKhatam(){const g=S.goal;if(g&&g.type==="khatam"&&!g.done&&g.page>=
    ===================================================================== */
 let rp=1,openedAt=0,selAy=null;
 async function openReader(p){$("#reader").classList.remove("hide");document.body.style.overflow="hidden";document.body.classList.add("rd");history.pushState({r:1},"");if(!Q){$("#qpage").innerHTML=`<div style="text-align:center;padding:60px 0;font-family:system-ui">⏳ Memuatkan mushaf…</div>`;await loadQ()}rp=Math.max(1,Math.min(NP,p||nextPage()));drawPage()}
-function closeReader(fromPop){$("#reader").classList.add("hide");document.body.style.overflow="";document.body.classList.remove("rd");if(!fromPop&&history.state&&history.state.r)history.back();render()}
+function closeReader(fromPop){$("#reader").classList.add("hide");document.body.style.overflow="";document.body.classList.remove("rd");if(!fromPop&&history.state&&history.state.r){skipPop++;history.back()}render()}
 function fontPx(){if(S.font)return S.font;return Math.max(20,Math.min(34,Math.round(Math.min(innerWidth,700)/17)))}
 function fontStep(d){S.font=Math.max(16,Math.min(56,fontPx()+d*2));save();drawPage(true);toast(`Saiz tulisan ${S.font}px · muka surat kekal ${rp}`)}
 function drawPage(keepScroll){const qp=$("#qpage"),page=Q.p[rp-1];let h="";
   for(const a of page){const [s,n,txt]=a;
     if(n===1){h+=`<div class="sh">سُورَةُ ${Q.s[s-1][0]}</div>`;if(s!==1&&s!==9)h+=`<div class="basm">${Q.p[0][0][2].replace(/\s*[\u00a0]?[٠-٩]+$/,"")}</div>`}
     const bm=S.bm&&S.bm.s===s&&S.bm.a===n;
-    h+=`<span class="ay${bm?" bm":""}" data-s="${s}" data-a="${n}">${txt}</span> `}
-  qp.innerHTML=h;qp.classList.toggle("ctr",rp<=2);const fp=fontPx();qp.style.fontSize=fp+"px";qp.style.lineHeight=rp<=2?"2.4":"2.15";
+    h+=`<span class="ay${bm?" bm":""}" data-s="${s}" data-a="${n}">${S.tj.on?tjAyah(txt,s,n):txt}</span> `}
+  qp.innerHTML=h;tjLegend();$("#tjBtn").classList.toggle("on",S.tj.on);qp.classList.toggle("ctr",rp<=2);const fp=fontPx();qp.style.fontSize=fp+"px";qp.style.lineHeight=rp<=2?"2.4":"2.15";
   const s0=Q.s[page[0][0]-1];$("#rSurah").textContent="Surah "+s0[1];$("#rInfo").textContent=`Muka surat ${rp}, Juz' ${juzOf(rp)}`;$("#pgnum").textContent=`— ${rp} —`;
   if(!keepScroll)$("#rbody").scrollTop=0;
   const done=isRead(rp);const mb=$("#markBtn");mb.classList.toggle("done",done);mb.textContent=done?"✓ Sudah dibaca · seterusnya":"✓ Selesai muka surat ini";
@@ -416,7 +445,7 @@ function recordRead(p,auto){addLog(p);let msg=auto?`✓ m/s ${p} ditanda dibaca 
   toast(msg);checkKhatam();checkCoverage()}
 function toggleBm(){if(S.bm&&S.bm.p===rp&&!selAy){S.bm=null;save();drawPage(true);toast("Penanda dibuang");return}
   const a=selAy||Q.p[rp-1][0];S.bm={p:rp,s:+a[0],a:+a[1]};save();drawPage(true);toast(`🔖 Penanda: ${Q.s[S.bm.s-1][1]} ayat ${S.bm.a}`)}
-$("#qpage").addEventListener("click",e=>{const el=e.target.closest(".ay");if(!el)return;document.querySelectorAll(".ay.sel").forEach(x=>x!==el&&x.classList.remove("sel"));el.classList.toggle("sel");selAy=el.classList.contains("sel")?[el.dataset.s,el.dataset.a]:null;if(selAy)toast(`${Q.s[selAy[0]-1][1]} : ayat ${selAy[1]} · tekan 🔖 untuk penanda`,1800)});
+$("#qpage").addEventListener("click",e=>{const tw=e.target.closest(".tw");if(tw&&S.tj.on){tjWordInfo(tw);return}const el=e.target.closest(".ay");if(!el)return;document.querySelectorAll(".ay.sel").forEach(x=>x!==el&&x.classList.remove("sel"));el.classList.toggle("sel");selAy=el.classList.contains("sel")?[el.dataset.s,el.dataset.a]:null;if(selAy)toast(`${Q.s[selAy[0]-1][1]} : ayat ${selAy[1]} · tekan 🔖 untuk penanda`,1800)});
 // leret: ke kanan = seterusnya (seperti menyelak mushaf), ke kiri = sebelum
 (function(){let x0=null,y0=0,t0=0;const b=$("#rbody");b.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
   b.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6&&Date.now()-t0<700)turn(dx>0?1:-1)},{passive:true})})();
@@ -428,6 +457,43 @@ function jmFilter(){const q=($("#jmQ").value||"").toLowerCase().replace(/[^a-z0-
   if(jmT==="s")Q.s.forEach((s,i)=>{const nm=s[1].normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");if(q&&!nm.includes(q)&&String(i+1)!==q)return;h+=`<button onclick="closeModal();rp=${s[3]};drawPage()"><span class="no">${i+1}</span><div class="grow"><b>${esc(s[1])}</b><div class="mut" style="font-size:12.5px">${s[2]} ayat · m/s ${s[3]} · juz ${s[4]}</div></div><span class="ar">${s[0]}</span></button>`});
   else JUZ.forEach((p,i)=>{h+=`<button onclick="closeModal();rp=${p};drawPage()"><span class="no">${i+1}</span><div class="grow"><b>Juzuk ${i+1}</b><div class="mut" style="font-size:12.5px">m/s ${jR(i+1).join("–")}</div></div>${S.grp&&S.grp.claims[i+1]!=null?'<span class="pill y">Juzuk saya</span>':""}</button>`});
   $("#jmL").innerHTML=h}
+
+/* =====================================================================
+   TAJWID — warna kalimah dalam mushaf & pelajaran
+   ===================================================================== */
+const harL=(h,sh)=>/harakat|dengung/i.test(h)?h:h+(sh?" hrkt":" harakat");
+const tjCol=k=>S.theme==="dark"?TJ.RULES[k].cd:TJ.RULES[k].c;
+let tjPageRules={};
+function tjOff(){if(S.tj.solo){const o={};TJ.ORDER.forEach(k=>o[k]=k!==S.tj.solo);return o}return S.tj.off||{}}
+function tjAyah(txt,s,n){const m=txt.match(/\u00a0[٠-٩]+$/),num=m?m[0]:"",body=m?txt.slice(0,-num.length):txt;const words=body.split(" ");const res=TJ.analyse(words),off=tjOff();
+  return words.map((w,i)=>{const k=TJ.primary(res[i],off);if(!k)return w;tjPageRules[k]=(tjPageRules[k]||0)+1;const all=[...res[i]].filter(x=>!off[x]).sort((a,b)=>TJ.RULES[a].pr-TJ.RULES[b].pr).join(",");return `<span class="tw" data-r="${all}" style="color:${tjCol(k)}">${w}</span>`}).join(" ")+num}
+function tjLegend(){const el=$("#tjleg");if(!S.tj.on){el.innerHTML="";tjPageRules={};return}
+  const ks=TJ.ORDER.filter(k=>tjPageRules[k]);el.innerHTML=(S.tj.solo?`<button onclick="S.tj.solo=null;save();drawPage(true)" style="border-color:${tjCol(S.tj.solo)}">🔎 Fokus: ${TJ.RULES[S.tj.solo].name} ✕</button>`:"")+ks.map(k=>`<button onclick="tjRuleSheet('${k}')"><i class="dot" style="background:${tjCol(k)}"></i>${TJ.RULES[k].name}</button>`).join("")+`<button onclick="closeReader();go('tj')">📚 Pelajaran</button>`;tjPageRules={}}
+function tjToggle(){S.tj.on=!S.tj.on;if(!S.tj.on)S.tj.solo=null;save();drawPage(true);toast(S.tj.on?"🎨 Warna tajwid: ON — ketik kalimah berwarna untuk nama hukum":"Warna tajwid: OFF")}
+function tjCard(k,compact){const r=TJ.RULES[k],l=TJ.LESSON[k];return `<div style="border-left:5px solid ${tjCol(k)};padding:4px 0 4px 10px;margin:10px 0"><div class="row"><b class="grow" style="color:${tjCol(k)};font-size:16.5px">${r.name}</b><span class="pill">${harL(r.har)}</span></div><div style="font-size:14px;margin-top:4px"><b>Bertemu:</b> ${l.m}</div><div style="font-size:14px"><b>Cara baca:</b> ${l.c}</div>${compact?"":`<div style="${/[A-Za-z]/.test(l.h)?"":"font-family:Hafs;direction:rtl;font-size:21px;"}margin-top:4px">${l.h}</div>`}</div>`}
+function tjWordInfo(el){const ks=el.dataset.r.split(",").filter(Boolean);const w=el.textContent;
+  openModal(`<div class="mh"><b>Hukum tajwid</b><button onclick="closeModal()">✕</button></div><div style="font-family:Hafs;direction:rtl;text-align:center;font-size:38px;line-height:1.9;background:var(--pg);color:${tjCol(ks[0])};border-radius:14px;padding:4px 10px">${esc(w)}</div>${ks.map(k=>tjCard(k,true)).join("")}<div class="mut" style="font-size:12.5px;margin-top:6px">${ks.length>1?"Kalimah ini ada beberapa hukum; warna mengikut hukum yang paling utama. ":""}Hukum waqaf dikira pada hujung ayat sahaja.</div><div class="btns" style="margin-top:12px"><button class="btn pri sm" onclick="closeModal();tjSolo('${ks[0]}')">🔎 Fokus hukum ini</button><button class="btn sm" onclick="closeModal();closeReader();go('tj');setTimeout(()=>tjScroll('${ks[0]}'),200)">📚 Pelajaran</button></div>`)}
+function tjRuleSheet(k){openModal(`<div class="mh"><b>${TJ.RULES[k].name}</b><button onclick="closeModal()">✕</button></div>${tjCard(k)}<div class="btns" style="margin-top:12px"><button class="btn pri sm" onclick="closeModal();tjSolo('${k}')">🔎 Fokus hukum ini sahaja</button><button class="btn sm" onclick="closeModal();closeReader();go('tj');setTimeout(()=>tjScroll('${k}'),200)">📚 Pelajaran</button></div>`)}
+function tjSolo(k){S.tj.on=true;S.tj.solo=k;save();if(!$("#reader").classList.contains("hide"))drawPage(true);toast("🔎 Hanya "+TJ.RULES[k].name+" diwarnakan")}
+function pageOf(s,a){for(let i=0;i<NP;i++)for(const x of Q.p[i])if(x[0]===s&&x[1]===a)return i+1;return 1}
+async function tjExample(k,s,a){await loadQ();S.tj.on=true;S.tj.solo=k;save();openReader(pageOf(s,a));setTimeout(()=>{const el=document.querySelector(`.ay[data-s="${s}"][data-a="${a}"]`);if(el){el.classList.add("sel");el.scrollIntoView({block:"center",behavior:"smooth"})}},350)}
+function tjScroll(k){const el=document.getElementById("rc-"+k);if(el){el.scrollIntoView({behavior:"smooth",block:"start"});el.animate([{background:"var(--card2)"},{background:"var(--card)"}],{duration:1400})}}
+function tjSet(k,on){S.tj.off=S.tj.off||{};if(on)delete S.tj.off[k];else S.tj.off[k]=true;save()}
+function tjGroupSet(g,on){TJ.ORDER.forEach(k=>{if(TJ.RULES[k].grp===g)tjSet(k,on)});renderTj()}
+async function renderTj(){if(!Q)await loadQ();const off=S.tj.off||{};const GC={nun:"#0f8a7d",mim:"#7b1fa8",ghunnah:"#e0184f",mad:"#d84a00"};
+  let h=`<div class="hero"><div style="font-size:21px;font-weight:800">🎨 Ilmu Tajwid</div><div style="font-size:14px;opacity:.9;margin-top:4px">Kenali hukum, kemudian lihat terus dalam mushaf. Setiap hukum ada warnanya sendiri — kalimah diwarnakan supaya tulisan tidak terputus.</div>
+   <div class="row" style="margin-top:14px;background:rgba(255,255,255,.1);border-radius:14px;padding:10px 12px"><div class="grow"><b>Warna tajwid dalam mushaf</b><div style="font-size:12.5px;opacity:.85">${S.tj.on?(S.tj.solo?"Fokus: "+TJ.RULES[S.tj.solo].name:"Hidup"):"Mati"}</div></div><label class="sw"><input type="checkbox" ${S.tj.on?"checked":""} onchange="S.tj.on=this.checked;if(!this.checked)S.tj.solo=null;save();renderTj()"><i></i></label></div>
+   <button class="btn gold blk" style="margin-top:10px" onclick="openReader()">📖 Buka mushaf</button></div>`;
+  h+=`<h2 class="sec">Peta minda</h2><div class="card mmap">`;
+  for(const g of Object.keys(TJ.GROUPS)){const ks=TJ.ORDER.filter(k=>TJ.RULES[k].grp===g);h+=`<div class="br" style="--bc:${GC[g]}"><div class="bh">${TJ.GROUPS[g]}${g==="nun"?" — 4 hukum":g==="mim"?" — 3 hukum":""}</div>${ks.map(k=>`<div class="nd" onclick="tjScroll('${k}')"><i class="dot" style="background:${tjCol(k)}"></i>${TJ.RULES[k].name}<small>${harL(TJ.RULES[k].har,1)}</small></div>`).join("")}</div>`}
+  h+=`</div><h2 class="sec">Jadual perbandingan</h2><div class="mut" style="font-size:13px;margin:0 4px">Ketik contoh untuk melihatnya dalam mushaf. Suis pada setiap kad menentukan sama ada hukum itu diwarnakan.</div>`;
+  for(const g of Object.keys(TJ.GROUPS)){const ks=TJ.ORDER.filter(k=>TJ.RULES[k].grp===g);const allOn=ks.every(k=>!off[k]);
+    h+=`<div class="row" style="margin:18px 4px 0"><b class="grow" style="color:${GC[g]};font-size:16px">${TJ.GROUPS[g]}</b><button class="btn sm" onclick="tjGroupSet('${g}',${!allOn})">${allOn?"Matikan semua":"Hidupkan semua"}</button></div>`;
+    for(const k of ks){const r=TJ.RULES[k],l=TJ.LESSON[k];h+=`<div class="card rc" id="rc-${k}" style="--rc:${tjCol(k)}"><div class="row"><b class="grow" style="font-size:16.5px;color:${tjCol(k)}">${r.name}</b><span class="pill">${harL(r.har)}</span><label class="sw" title="Warnakan dalam mushaf"><input type="checkbox" ${off[k]?"":"checked"} onchange="tjSet('${k}',this.checked)"><i></i></label></div>
+      <div class="rr"><b>Bertemu</b><div>${l.m}</div></div><div class="rr"><b>Huruf</b><div class="${/[A-Za-z]/.test(l.h)?"":"ar"}">${l.h}</div></div><div class="rr"><b>Cara baca</b><div>${l.c}</div></div>
+      <div class="rr"><b>Contoh</b><div class="ex">${l.e.map(([t,s,a])=>`<button onclick="tjExample('${k}',${s},${a})"><span>${t}</span><small>${Q.s[s-1][1]} ${s}:${a} ›</small></button>`).join("")}</div></div></div>`}}
+  h+=`<div class="card mut" style="font-size:13px">ℹ️ Warna dijana secara automatik berdasarkan tanda baris Mushaf Madinah (riwayat Hafs, KFGQPC). Hukum waqaf (mad 'aridh, lin, 'iwadh) dikira pada hujung ayat sahaja. Bilangan harakat mengikut Hafs melalui Syatibiyyah. Sila rujuk guru bertauliah untuk talaqqi; laporkan jika menemui kesilapan.</div>`;
+  $("#p-tj").innerHTML=h}
 
 /* =====================================================================
    KHATAM BERKUMPULAN (pusingan bergilir)
@@ -552,8 +618,9 @@ function importData(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{con
 
 /* ---------- modal & perayaan ---------- */
 function openModal(h){$("#sheet").innerHTML=h;$("#modal").classList.add("on");$("#sheet").scrollTop=0;history.pushState({m:1},"")}
-function closeModal(fromPop){if(!$("#modal").classList.contains("on"))return;$("#modal").classList.remove("on");$("#sheet").innerHTML="";if(!fromPop&&history.state&&history.state.m)history.back()}
-window.addEventListener("popstate",()=>{if($("#modal").classList.contains("on"))closeModal(true);else if(!$("#reader").classList.contains("hide"))closeReader(true)});
+let skipPop=0;
+function closeModal(fromPop){if(!$("#modal").classList.contains("on"))return;$("#modal").classList.remove("on");$("#sheet").innerHTML="";if(!fromPop&&history.state&&history.state.m){skipPop++;history.back()}}
+window.addEventListener("popstate",()=>{if(skipPop){skipPop--;return}if($("#modal").classList.contains("on"))closeModal(true);else if(!$("#reader").classList.contains("hide"))closeReader(true)});
 function confetti(){const C=["#f3cd75","#5cc28f","#ffffff","#0f6b4c","#e8a33d"];for(let i=0;i<70;i++){const e=document.createElement("i");e.className="conf";e.style.left=Math.random()*100+"vw";e.style.background=C[i%5];e.style.animationDuration=(2+Math.random()*2.5)+"s";e.style.animationDelay=Math.random()*.6+"s";e.style.borderRadius=Math.random()>.5?"50%":"2px";document.body.appendChild(e);setTimeout(()=>e.remove(),5500)}}
 function celebrate(t,s){confetti();vib([60,40,120]);openModal(`<div style="text-align:center;padding:16px 0"><div style="font-size:64px">🎉</div><h2 style="margin:8px 0">${t}</h2><div class="mut">${s}</div><button class="btn pri blk" style="margin-top:18px" onclick="closeModal()">Alhamdulillah</button></div>`)}
 
