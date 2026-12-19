@@ -1,0 +1,17 @@
+{
+  "name": "JomNgaji — Istiqamah membaca al-Quran",
+  "short_name": "JomNgaji",
+  "description": "Sasaran bacaan harian, sasaran khatam, papan pemuka kemajuan dan khatam berkumpulan.",
+  "lang": "ms",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#062a1f",
+  "theme_color": "#0b3d2e",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
