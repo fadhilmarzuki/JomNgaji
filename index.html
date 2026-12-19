@@ -93,10 +93,12 @@ html[data-theme=dark] #reader .rh{background:#050807}
 .basm{text-align:center;margin:2px 0 6px}
 #rfoot{display:flex;gap:8px;align-items:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);color:var(--tx)}
 #rfoot .nav{width:52px;height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card2);font-size:22px;cursor:pointer}
-#markBtn{flex:1;height:52px;border-radius:14px;border:0;background:var(--pri);color:#fff;font-weight:800;font-size:16px;cursor:pointer}
+#markBtn{flex:1;min-width:0;height:52px;border-radius:14px;border:0;background:var(--pri);color:#fff;font-weight:800;font-size:clamp(13px,4vw,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;padding:0 8px}
 #markBtn.done{background:var(--card2);color:var(--ok);border:1.5px solid var(--ok)}
-.rtools{display:flex;gap:6px;justify-content:center;overflow-x:auto;padding:6px 10px;background:var(--card);border-top:1px solid var(--line)}
-.rtools button{border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:10px;padding:6px 11px;font-weight:700;cursor:pointer;min-height:38px}
+.rtools{display:flex;gap:5px;padding:6px 8px;background:var(--card);border-top:1px solid var(--line)}
+.rtools button{flex:1 1 0;min-width:0;border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:10px;padding:4px 2px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1;min-height:46px}
+.rtools button b{font-size:17px;line-height:1.1}
+.rtools button small{font-size:10.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #aubar{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--pri2);color:#fff}
 #aubar button{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:12px;min-width:42px;height:42px;font-size:18px;cursor:pointer}
 #aubar button.pp{background:#f3cd75;color:#3a2a06;min-width:50px;font-size:20px}
@@ -276,14 +278,12 @@ html[data-theme=dark] .jgrid button.me{border-color:#fff}
     <button onclick="auStop()" aria-label="Henti">✕</button>
   </div>
   <div class="rtools">
-    <button onclick="auStart()" data-i="rListen" id="auBtn"></button>
-    <button onclick="fontStep(-1)">A−</button>
-    <button onclick="fontStep(1)">A+</button>
-    <button onclick="cycleTheme()" id="thBtn">🌙 Malam</button>
-    <button onclick="gotoPrompt()" data-i="rPage"></button>
-    <button onclick="tjToggle()" id="tjBtn">🎨 Tajwid</button>
-    <button onclick="langToggle()" id="lgBtn" style="font-weight:800">BM</button>
-    <button onclick="trMenu()" id="trBtn">🌐</button>
+    <button onclick="auStart()" id="auBtn"><b>▶</b><small data-i="rListen"></small></button>
+    <button onclick="fontStep(-1)"><b>A−</b><small data-i="rSmall"></small></button>
+    <button onclick="fontStep(1)"><b>A+</b><small data-i="rBig"></small></button>
+    <button onclick="cycleTheme()" id="thBtn"></button>
+    <button onclick="tjToggle()" id="tjBtn"><b>🎨</b><small>Tajwid</small></button>
+    <button onclick="trMenu()" id="trBtn"><b>🌐</b><small data-i="rTr"></small></button>
   </div>
   <div id="rfoot">
     <button class="nav" onclick="turn(1)" aria-label="Muka surat seterusnya">‹</button>
@@ -313,7 +313,7 @@ if(!S.tr)S.tr={lang:null,page:true};
 if(!S.lang)S.lang="ms";
 if(!S.au)S.au={rec:"minshawi",rep:1,rate:1,stop:"none"};
 function L(ms,en){return S.lang==="en"?en:ms}
-const STATIC={spAyah:['"Dan sesungguhnya Kami telah memudahkan al-Quran untuk peringatan, maka adakah sesiapa yang mahu mengambil peringatan?" — al-Qamar 54:17','"And We have certainly made the Quran easy to remember, so is there any who will remember?" — al-Qamar 54:17'],spSkip:["Ketik untuk teruskan","Tap to continue"],nHome:["Utama","Home"],nRead:["Baca","Read"],nSearch:["Cari","Search"],nTj:["Tajwid","Tajwid"],nGrp:["Khatam<br>Berkumpulan","Group<br>Khatam"],rPage:["🔢 M/s","🔢 Page"],rListen:["▶ Dengar","▶ Listen"]};
+const STATIC={spAyah:['"Dan sesungguhnya Kami telah memudahkan al-Quran untuk peringatan, maka adakah sesiapa yang mahu mengambil peringatan?" — al-Qamar 54:17','"And We have certainly made the Quran easy to remember, so is there any who will remember?" — al-Qamar 54:17'],spSkip:["Ketik untuk teruskan","Tap to continue"],nHome:["Utama","Home"],nRead:["Baca","Read"],nSearch:["Cari","Search"],nTj:["Tajwid","Tajwid"],nGrp:["Khatam<br>Berkumpulan","Group<br>Khatam"],rListen:["Dengar","Listen"],rSmall:["Kecil","Smaller"],rBig:["Besar","Larger"],rTr:["Terjemah","Translate"]};
 function applyStatic(){document.documentElement.lang=S.lang==="en"?"en":"ms";document.querySelectorAll("[data-i]").forEach(e=>{const v=STATIC[e.dataset.i];if(v)e.innerHTML=S.lang==="en"?v[1]:v[0]});const b=$("#lgBtn");if(b)b.textContent=S.lang==="en"?"EN":"BM"}
 function setLang(l){const prev=S.lang;S.lang=l;if(!S.tr.lang||S.tr.lang===(prev==="en"?"en":"ms"))S.tr.lang=l==="en"?"en":"ms";save();applyStatic();applyTheme();if(!$("#reader").classList.contains("hide"))drawPage(true);go(cur);if(S.tr.lang)trLoad(S.tr.lang).catch(()=>{})}
 function langToggle(){setLang(S.lang==="en"?"ms":"en");toast(L("Bahasa: Melayu","Language: English"))}
@@ -392,7 +392,7 @@ function render(){if(cur==="cari")renderCari();else if(cur==="tj")renderTj();els
 
 /* ---------- tema ---------- */
 const THEMES=new Proxy({light:0,sepia:0,dark:0},{get:(t,k)=>({light:L("☀️ Cerah","☀️ Light"),sepia:"📜 Sepia",dark:L("🌙 Malam","🌙 Night")})[k]});
-function applyTheme(){document.documentElement.dataset.theme=S.theme;document.querySelector('meta[name=theme-color]').content=S.theme==="dark"?"#050807":"#0b3d2e";const b=$("#thBtn");if(b)b.textContent=S.theme==="dark"?THEMES.light:S.theme==="light"?THEMES.sepia:THEMES.dark}
+function applyTheme(){document.documentElement.dataset.theme=S.theme;document.querySelector('meta[name=theme-color]').content=S.theme==="dark"?"#050807":"#0b3d2e";const b=$("#thBtn");if(b){const t=S.theme==="dark"?THEMES.light:S.theme==="light"?THEMES.sepia:THEMES.dark;const i=t.indexOf(" ");b.innerHTML=`<b>${t.slice(0,i)}</b><small>${t.slice(i+1)}</small>`}}
 function cycleTheme(){const k=["light","sepia","dark"];S.theme=k[(k.indexOf(S.theme)+1)%k.length];save();applyTheme();toast(L("Tema: ","Theme: ")+THEMES[S.theme])}
 applyTheme();
 
