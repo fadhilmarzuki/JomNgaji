@@ -199,6 +199,33 @@
     asli: { m: 'Huruf mad tanpa hamzah atau sukun selepasnya', h: 'ا و ي', c: 'Dipanjangkan 2 harakat secara semula jadi', e: [['قَالَ', 2, 30], ['يَقُولُ', 2, 8]] },
   };
 
-  G.TJ = { RULES: R, ORDER: RULES.map(r => r[0]), GROUPS, analyse, primary, LESSON: L };
+  const GROUPS_EN = { nun: 'Nun sakinah & tanwin', mim: 'Mim sakinah', ghunnah: 'Wajib al-ghunnah', mad: 'Madd (prolongation)' };
+  const HAR_EN = { 'Tiada dengung': 'No nasalisation', 'Dengung 2': 'Nasal 2 counts', '2 harakat': '2 counts', '4 atau 5': '4 or 5', '6': '6', '2, 4 atau 6': '2, 4 or 6', '2': '2' };
+  const LE = {
+    izhar_h: { m: 'نْ / tanwin + a throat letter', c: 'Pronounced clearly from its articulation point, without nasalisation' },
+    idgham_g: { m: 'نْ / tanwin + ي ن م و (across two words)', c: 'The nun merges into the next letter with nasalisation. Within one word (دُنْيَا، بُنْيَان، قِنْوَان، صِنْوَان) it is izhar mutlaq' },
+    idgham_ng: { m: 'نْ / tanwin + ل ر', c: 'The nun merges completely into the next letter, without nasalisation' },
+    iqlab: { m: 'نْ / tanwin + ب', c: 'The nun turns into a mim sound, hidden, with nasalisation' },
+    ikhfa: { m: 'نْ / tanwin + 15 letters', c: 'Pronounced between izhar and idgham (hidden), with nasalisation' },
+    ikhfa_s: { m: 'مْ + ب', c: 'The mim is hidden at the lips with nasalisation' },
+    idgham_m: { m: 'مْ + م', c: 'The first mim merges into the second with nasalisation' },
+    izhar_s: { m: 'مْ + the other 26 letters', h: 'All letters except ب and م', c: 'The mim is pronounced clearly at the lips; take care before و and ف' },
+    ghunnah: { m: 'نّ or مّ with shaddah', c: 'Full nasalisation is obligatory (ghunnah musyaddadah)' },
+    muttasil: { m: 'Madd letter + hamzah in the same word', c: 'Must be prolonged; keep the same length throughout your recitation' },
+    munfasil: { m: 'Madd letter ending a word + hamzah starting the next word', c: 'Permissibly prolonged; keep to the length you choose' },
+    silah_k: { m: 'Ha of the pronoun (هُۥ / هِۦ) + hamzah', c: 'The ha is prolonged like madd munfasil' },
+    lazim_km: { m: 'Madd letter + a letter with shaddah in the same word', c: 'Obligatory 6 counts' },
+    lazim_kk: { m: 'Madd letter + an original sukun in the same word', c: 'Obligatory 6 counts (only 2 places in the Quran)' },
+    lazim_h: { m: 'Disjointed letters opening a surah', c: 'Read for 6 counts; muthaqqal when merged (الٓمٓ), mukhaffaf when not (قٓ)' },
+    farqi: { m: 'Interrogative hamzah + alif lam with shaddah', c: 'Prolonged 6 counts to distinguish a question from a statement' },
+    aridh: { m: 'Madd letter + a letter made silent by stopping', c: 'Read 2, 4 or 6 counts when stopping; becomes madd asli if you continue' },
+    lin: { m: 'و / ي with sukun after a fathah, when stopping', c: 'Read softly for 2, 4 or 6 counts when stopping' },
+    badal: { m: 'Hamzah before a madd letter', c: 'Prolonged 2 counts like madd asli' },
+    iwadh: { m: 'Stopping on a fathatain tanwin', c: 'The tanwin becomes an alif of 2 counts when stopping' },
+    silah_s: { m: 'Ha of the pronoun between two voweled letters', c: 'The ha is prolonged 2 counts' },
+    tamkin: { m: 'Ya with shaddah and kasrah + a silent ya', c: 'The second ya is prolonged 2 counts, firmly' },
+    asli: { m: 'Madd letter with no hamzah or sukun after it', c: 'Naturally prolonged 2 counts' },
+  };
+  G.TJ = { RULES: R, ORDER: RULES.map(r => r[0]), GROUPS, GROUPS_EN, HAR_EN, LESSON: L, LESSON_EN: LE, analyse, primary };
 })(typeof window !== 'undefined' ? window : globalThis);
 if (typeof module !== 'undefined') module.exports = globalThis.TJ;
