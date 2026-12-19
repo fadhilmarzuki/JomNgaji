@@ -93,9 +93,15 @@ html[data-theme=dark] #reader .rh{background:#050807}
 #rfoot .nav{width:52px;height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card2);font-size:22px;cursor:pointer}
 #markBtn{flex:1;height:52px;border-radius:14px;border:0;background:var(--pri);color:#fff;font-weight:800;font-size:16px;cursor:pointer}
 #markBtn.done{background:var(--card2);color:var(--ok);border:1.5px solid var(--ok)}
-.rtools{display:flex;gap:6px;justify-content:center;padding:6px 10px;background:var(--card);border-top:1px solid var(--line)}
+.rtools{display:flex;gap:6px;justify-content:center;overflow-x:auto;padding:6px 10px;background:var(--card);border-top:1px solid var(--line)}
 .rtools button{border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:10px;padding:6px 11px;font-weight:700;cursor:pointer;min-height:38px}
-#tjBtn.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+#tjBtn.on,#trBtn.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+#trbox{max-width:700px;margin:18px auto 0;font-family:system-ui;color:var(--tx)}
+#trbox .th{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;border-top:1px solid var(--line);padding-top:12px;margin-bottom:6px}
+#trbox .t{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:var(--trfs,15.5px);line-height:1.55;cursor:pointer}
+#trbox .t b{flex:none;min-width:44px;height:24px;border-radius:12px;background:var(--card2);font-size:11.5px;display:flex;align-items:center;justify-content:center;color:var(--mut)}
+#trbox .t.sel{background:var(--pgsel);border-radius:8px}
+#trbox .t[lang=ta]{font-size:calc(var(--trfs,15.5px) - 1px)}
 #tjleg{max-width:700px;margin:14px auto 0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-family:system-ui}
 #tjleg button{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:99px;padding:4px 10px 4px 8px;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none}
@@ -231,13 +237,14 @@ html[data-theme=dark] .jgrid button.me{border-color:#fff}
     <button class="ib" onclick="toggleBm()" id="bmBtn" aria-label="Penanda">🔖</button>
     <button class="ib" onclick="jumpMenu()" aria-label="Cari">☰</button>
   </div>
-  <div id="rbody"><div id="qpage"></div><div id="tjleg"></div><div class="pgnum" id="pgnum"></div></div>
+  <div id="rbody"><div id="qpage"></div><div id="tjleg"></div><div id="trbox"></div><div class="pgnum" id="pgnum"></div></div>
   <div class="rtools">
     <button onclick="fontStep(-1)">A−</button>
     <button onclick="fontStep(1)">A+</button>
     <button onclick="cycleTheme()" id="thBtn">🌙 Malam</button>
     <button onclick="gotoPrompt()">🔢 M/s</button>
     <button onclick="tjToggle()" id="tjBtn">🎨 Tajwid</button>
+    <button onclick="trMenu()" id="trBtn">🌐</button>
   </div>
   <div id="rfoot">
     <button class="nav" onclick="turn(1)" aria-label="Muka surat seterusnya">‹</button>
@@ -258,11 +265,12 @@ const API="https://script.google.com/macros/s/AKfycby5pL1AADW9SdYACMtgO2gcOYkpYX
 const NP=604, KEY="jomngaji.v1";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const DEF={name:"",theme:"light",font:0,last:1,bm:null,log:[],goal:null,khatams:[],remind:"21:00",autoMark:true,uid:"",onb:false,grp:null,notified:"",tj:null};
+const DEF={name:"",theme:"light",font:0,last:1,bm:null,log:[],goal:null,khatams:[],remind:"21:00",autoMark:true,uid:"",onb:false,grp:null,notified:"",tj:null,tr:null};
 let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){S={...DEF}}
 if(!S.uid){S.uid="n"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Storan penuh")}}
 if(!S.tj)S.tj={on:false,off:{asli:true},solo:null};
+if(!S.tr)S.tr={lang:null,page:true};
 save();
 function toast(m,ms=2600){const t=$("#toast");t.innerHTML=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),ms)}
 function vib(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
@@ -424,7 +432,7 @@ function drawPage(keepScroll){const qp=$("#qpage"),page=Q.p[rp-1];let h="";
     if(n===1){h+=`<div class="sh">سُورَةُ ${Q.s[s-1][0]}</div>`;if(s!==1&&s!==9)h+=`<div class="basm">${Q.p[0][0][2].replace(/\s*[\u00a0]?[٠-٩]+$/,"")}</div>`}
     const bm=S.bm&&S.bm.s===s&&S.bm.a===n;
     h+=`<span class="ay${bm?" bm":""}" data-s="${s}" data-a="${n}">${S.tj.on?tjAyah(txt,s,n):txt}</span> `}
-  qp.innerHTML=h;tjLegend();$("#tjBtn").classList.toggle("on",S.tj.on);qp.classList.toggle("ctr",rp<=2);const fp=fontPx();qp.style.fontSize=fp+"px";qp.style.lineHeight=rp<=2?"2.4":"2.15";
+  qp.innerHTML=h;tjLegend();trRender();$("#tjBtn").classList.toggle("on",S.tj.on);qp.classList.toggle("ctr",rp<=2);const fp=fontPx();qp.style.fontSize=fp+"px";qp.style.lineHeight=rp<=2?"2.4":"2.15";
   const s0=Q.s[page[0][0]-1];$("#rSurah").textContent="Surah "+s0[1];$("#rInfo").textContent=`Muka surat ${rp}, Juz' ${juzOf(rp)}`;$("#pgnum").textContent=`— ${rp} —`;
   if(!keepScroll)$("#rbody").scrollTop=0;
   const done=isRead(rp);const mb=$("#markBtn");mb.classList.toggle("done",done);mb.textContent=done?"✓ Sudah dibaca · seterusnya":"✓ Selesai muka surat ini";
@@ -445,7 +453,7 @@ function recordRead(p,auto){addLog(p);let msg=auto?`✓ m/s ${p} ditanda dibaca 
   toast(msg);checkKhatam();checkCoverage()}
 function toggleBm(){if(S.bm&&S.bm.p===rp&&!selAy){S.bm=null;save();drawPage(true);toast("Penanda dibuang");return}
   const a=selAy||Q.p[rp-1][0];S.bm={p:rp,s:+a[0],a:+a[1]};save();drawPage(true);toast(`🔖 Penanda: ${Q.s[S.bm.s-1][1]} ayat ${S.bm.a}`)}
-$("#qpage").addEventListener("click",e=>{const tw=e.target.closest(".tw");if(tw&&S.tj.on){tjWordInfo(tw);return}const el=e.target.closest(".ay");if(!el)return;document.querySelectorAll(".ay.sel").forEach(x=>x!==el&&x.classList.remove("sel"));el.classList.toggle("sel");selAy=el.classList.contains("sel")?[el.dataset.s,el.dataset.a]:null;if(selAy)toast(`${Q.s[selAy[0]-1][1]} : ayat ${selAy[1]} · tekan 🔖 untuk penanda`,1800)});
+$("#qpage").addEventListener("click",e=>{const tw=e.target.closest(".tw");if(tw&&S.tj.on){tjWordInfo(tw);return}const el=e.target.closest(".ay");if(!el)return;document.querySelectorAll(".ay.sel").forEach(x=>x!==el&&x.classList.remove("sel"));el.classList.toggle("sel");selAy=el.classList.contains("sel")?[el.dataset.s,el.dataset.a]:null;if(selAy&&S.tr.lang){trAyahSheet(+el.dataset.s,+el.dataset.a);return}if(selAy)toast(`${Q.s[selAy[0]-1][1]} : ayat ${selAy[1]} · tekan 🔖 untuk penanda`,1800)});
 // leret: ke kanan = seterusnya (seperti menyelak mushaf), ke kiri = sebelum
 (function(){let x0=null,y0=0,t0=0;const b=$("#rbody");b.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
   b.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6&&Date.now()-t0<700)turn(dx>0?1:-1)},{passive:true})})();
@@ -457,6 +465,28 @@ function jmFilter(){const q=($("#jmQ").value||"").toLowerCase().replace(/[^a-z0-
   if(jmT==="s")Q.s.forEach((s,i)=>{const nm=s[1].normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");if(q&&!nm.includes(q)&&String(i+1)!==q)return;h+=`<button onclick="closeModal();rp=${s[3]};drawPage()"><span class="no">${i+1}</span><div class="grow"><b>${esc(s[1])}</b><div class="mut" style="font-size:12.5px">${s[2]} ayat · m/s ${s[3]} · juz ${s[4]}</div></div><span class="ar">${s[0]}</span></button>`});
   else JUZ.forEach((p,i)=>{h+=`<button onclick="closeModal();rp=${p};drawPage()"><span class="no">${i+1}</span><div class="grow"><b>Juzuk ${i+1}</b><div class="mut" style="font-size:12.5px">m/s ${jR(i+1).join("–")}</div></div>${S.grp&&S.grp.claims[i+1]!=null?'<span class="pill y">Juzuk saya</span>':""}</button>`});
   $("#jmL").innerHTML=h}
+
+/* =====================================================================
+   TERJEMAHAN (Melayu, Inggeris, Cina, Tamil)
+   ===================================================================== */
+const TR={ms:["Bahasa Melayu","Abdullah Muhammad Basmeih (Tafsir Pimpinan ar-Rahman)"],en:["English","Saheeh International"],zh:["中文 (Cina)","Muhammad Makin"],ta:["தமிழ் (Tamil)","Abdulhameed Baqavi"]};
+const TRD={};let trLoading=null;
+async function trLoad(l){if(TRD[l])return TRD[l];if(!trLoading||trLoading.l!==l){trLoading={l,p:fetch("tr/"+l+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{TRD[l]=d;return d})}}return trLoading.p}
+function gIdx(s,a){let n=0;for(let i=0;i<s-1;i++)n+=Q.s[i][2];return n+a-1}
+function trText(s,a){const d=TRD[S.tr.lang];return d?d[gIdx(s,a)]:""}
+async function trRender(){const el=$("#trbox");$("#trBtn").classList.toggle("on",!!S.tr.lang);if(!S.tr.lang||!S.tr.page){el.innerHTML="";return}const l=S.tr.lang,p=rp;
+  if(!TRD[l]){el.innerHTML=`<div class="th">🌐 Terjemahan · ${TR[l][0]}</div><div class="mut" style="font-size:14px">⏳ Memuat turun terjemahan (sekali sahaja, kemudian boleh digunakan tanpa internet)…</div>`;try{await trLoad(l)}catch(e){el.innerHTML=`<div class="th">🌐 Terjemahan</div><div class="mut" style="font-size:14px">Tidak dapat memuat turun. Sila sambung ke internet.</div>`;return}if(p!==rp||l!==S.tr.lang)return}
+  el.style.setProperty("--trfs",Math.max(14,Math.min(22,Math.round(fontPx()*.62)))+"px");
+  el.innerHTML=`<div class="th">🌐 Terjemahan · ${TR[l][0]}</div>`+Q.p[p-1].map(([s,a])=>`<div class="t" lang="${l}" data-s="${s}" data-a="${a}" onclick="trAyahSheet(${s},${a})"><b>${s}:${a}</b><div>${esc(trText(s,a))}</div></div>`).join("")+`<div class="mut" style="font-size:11.5px;margin-top:8px">Terjemahan: ${TR[l][1]}. Terjemahan ialah huraian makna, bukan al-Quran.</div>`}
+function trMenu(){openModal(`<div class="mh"><b>🌐 Terjemahan</b><button onclick="closeModal()">✕</button></div><div class="list">${[[null,"Tiada terjemahan",""],...Object.entries(TR).map(([k,v])=>[k,v[0],v[1]])].map(([k,n,a])=>`<button onclick="trSet(${k?`'${k}'`:"null"})"><span class="no">${S.tr.lang===k?"✓":""}</span><div class="grow"><b>${n}</b>${a?`<div class="mut" style="font-size:12.5px">${a}</div>`:""}</div></button>`).join("")}</div>
+  <label class="row" style="margin-top:14px;font-size:15px"><input type="checkbox" ${S.tr.page?"checked":""} onchange="S.tr.page=this.checked;save();if(!$('#reader').classList.contains('hide'))trRender()" style="width:22px;height:22px">Papar terjemahan di bawah setiap muka surat</label><div class="mut" style="font-size:13px;margin-top:6px">Ketik mana-mana ayat untuk melihat terjemahannya. Nombor muka surat mushaf tidak berubah.</div>`)}
+async function trSet(l){S.tr.lang=l;save();closeModal();if(l){toast("⏳ Memuat terjemahan…",1500);try{await trLoad(l);toast("🌐 "+TR[l][0]+" ✓")}catch(e){toast("Tidak dapat memuat turun terjemahan")}}if(!$("#reader").classList.contains("hide"))trRender();if(cur==="set")renderSet()}
+async function trAyahSheet(s,a){if(!TRD[S.tr.lang])try{await trLoad(S.tr.lang)}catch(e){toast("Terjemahan belum dimuat turun");return}
+  const ar=(Q.p.flat().find(x=>x[0]===s&&x[1]===a)||[])[2]||"";
+  openModal(`<div class="mh"><b>${esc(Q.s[s-1][1])} · ayat ${a}</b><button onclick="closeModal()">✕</button></div><div style="font-family:Hafs;direction:rtl;text-align:justify;font-size:${Math.min(30,fontPx())}px;line-height:2.1;background:var(--pg);color:var(--pgtx);border-radius:14px;padding:6px 14px">${S.tj.on?tjAyah(ar,s,a):ar}</div>
+  <div lang="${S.tr.lang}" style="font-size:16.5px;line-height:1.6;margin-top:12px">${esc(trText(s,a))}</div><div class="mut" style="font-size:12px;margin-top:6px">${TR[S.tr.lang][0]} — ${TR[S.tr.lang][1]}</div>
+  <div class="btns" style="margin-top:12px"><button class="btn sm" onclick="selAy=['${s}','${a}'];closeModal();toggleBm()">🔖 Penanda di ayat ini</button><button class="btn sm" onclick="trShare(${s},${a})">📤 Kongsi</button></div>`)}
+function trShare(s,a){const ar=(Q.p.flat().find(x=>x[0]===s&&x[1]===a)||[])[2]||"";const t=`${ar}\n\n"${trText(s,a)}"\n— ${Q.s[s-1][1]} ${s}:${a}\n\n(Dikongsi melalui JomNgaji)`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(t);toast("Disalin ✓")}}
 
 /* =====================================================================
    TAJWID — warna kalimah dalam mushaf & pelajaran
@@ -601,11 +631,12 @@ function renderSet(){$("#p-set").innerHTML=`<div class="card"><label class="f" s
   <label class="f">Saiz tulisan al-Quran (${fontPx()}px) — nombor muka surat tidak berubah</label><div class="btns"><button class="btn sm" onclick="S.font=Math.max(16,fontPx()-2);save();renderSet()">A−</button><button class="btn sm" onclick="S.font=Math.min(56,fontPx()+2);save();renderSet()">A+</button><button class="btn sm" onclick="S.font=0;save();renderSet()">Auto</button></div>
   <div style="font-family:Hafs;direction:rtl;font-size:${fontPx()}px;line-height:2;margin-top:8px;background:var(--pg);color:var(--pgtx);border-radius:12px;padding:6px 12px">ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ ٢</div>
   <label class="f">Tanda automatik</label><label class="row" style="font-size:15px"><input type="checkbox" ${S.autoMark?"checked":""} onchange="S.autoMark=this.checked;save()" style="width:22px;height:22px"> Tandakan dibaca apabila menyelak ke muka surat seterusnya selepas ≥25 saat</label></div>
+  <h2 class="sec">Terjemahan</h2><div class="card"><div class="row"><div class="grow"><b>${S.tr.lang?TR[S.tr.lang][0]:"Tiada"}</b><div class="mut" style="font-size:13px">${S.tr.lang?TR[S.tr.lang][1]:"Pilih bahasa terjemahan"}</div></div><button class="btn sm" onclick="trMenu()">Tukar</button></div></div>
   <h2 class="sec">Peringatan harian</h2><div class="card"><div class="row"><div class="grow"><label class="f" style="margin-top:0">Waktu peringatan</label><input class="i" type="time" value="${S.remind}" onchange="S.remind=this.value;S.notified='';save()"></div></div>
   <div class="mut" style="font-size:13.5px;margin-top:8px">JomNgaji akan mengingatkan anda jika sasaran hari ini belum tercapai. Untuk peringatan yang pasti berbunyi walaupun app ditutup, tambahkan ke kalendar telefon.</div>
   <div class="btns" style="margin-top:10px"><button class="btn pri" onclick="addCal()">📅 Tambah ke Kalendar</button><button class="btn" onclick="askNotif()">🔔 Benarkan notifikasi</button></div></div>
   <h2 class="sec">Data</h2><div class="card"><div class="btns"><button class="btn" onclick="exportData()">⬇️ Simpan salinan</button><button class="btn" onclick="$('#imp').click()">⬆️ Pulihkan</button><button class="btn" onclick="S.onb=false;save();showOnb()">👋 Halaman aluan</button><button class="btn red" onclick="if(confirm('Padam semua data JomNgaji pada telefon ini?')){localStorage.removeItem(KEY);location.reload()}">🗑️ Padam</button></div><input type="file" id="imp" accept=".json" class="hide" onchange="importData(this)"><div class="mut" style="font-size:13px;margin-top:8px">${S.log.length} rekod muka surat · ${S.khatams.length} khatam</div></div>
-  <h2 class="sec">Tentang</h2><div class="card mut" style="font-size:13.5px">JomNgaji v1.0 · Teks al-Quran Rasm Uthmani riwayat Hafs dan fon daripada Kompleks Percetakan al-Quran Raja Fahd (KFGQPC), susunan Mushaf Madinah 604 muka surat. Data disimpan pada telefon anda; kemajuan kumpulan disimpan dalam Google Sheet.<br><br>Fungsi akan datang: carian ayat mengikut kata kerja & terjemahan (Melayu, Inggeris, Cina, Tamil).</div>`}
+  <h2 class="sec">Tentang</h2><div class="card mut" style="font-size:13.5px">JomNgaji v1.0 · Teks al-Quran Rasm Uthmani riwayat Hafs dan fon daripada Kompleks Percetakan al-Quran Raja Fahd (KFGQPC), susunan Mushaf Madinah 604 muka surat. Data disimpan pada telefon anda; kemajuan kumpulan disimpan dalam Google Sheet.<br><br>Terjemahan: Melayu — Abdullah Muhammad Basmeih; Inggeris — Saheeh International; Cina — Muhammad Makin; Tamil — Abdulhameed Baqavi (melalui Tanzil, QuranEnc & fawazahmed0/quran-api).<br><br>Fungsi akan datang: carian ayat mengikut kata kerja.</div>`}
 function addCal(){const [hh,mm]=(S.remind||"21:00").split(":");const d=new Date();const st=`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${hh}${mm}00`;const now=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
   const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//JomNgaji//MS","BEGIN:VEVENT","UID:jomngaji-harian-"+S.uid,"DTSTAMP:"+now,"DTSTART:"+st,"DURATION:PT20M","RRULE:FREQ=DAILY","SUMMARY:📖 JomNgaji — masa membaca al-Quran","DESCRIPTION:Buka JomNgaji: "+location.origin+location.pathname,"BEGIN:VALARM","TRIGGER:PT0M","ACTION:DISPLAY","DESCRIPTION:Jom ngaji!","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="JomNgaji-peringatan.ics";a.click();toast("Buka fail .ics untuk menambah ke kalendar",3500)}
