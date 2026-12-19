@@ -70,6 +70,7 @@ input.i,select.i{width:100%;border:1.5px solid var(--line);background:var(--card
 /* nav */
 nav.bot{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 nav.bot button{flex:1;border:0;background:none;padding:6px 0;font-size:11.5px;font-weight:700;color:var(--mut);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.bot button.two{font-size:10.5px;line-height:1.1;text-align:center}
 nav.bot button span{font-size:22px;line-height:1}
 nav.bot button.on{color:var(--pri)}
 /* reader */
@@ -102,6 +103,22 @@ html[data-theme=dark] #reader .rh{background:#050807}
 #trbox .t b{flex:none;min-width:44px;height:24px;border-radius:12px;background:var(--card2);font-size:11.5px;display:flex;align-items:center;justify-content:center;color:var(--mut)}
 #trbox .t.sel{background:var(--pgsel);border-radius:8px}
 #trbox .t[lang=ta]{font-size:calc(var(--trfs,15.5px) - 1px)}
+mark.hlw{background:rgba(232,176,46,.45);color:inherit;border-radius:6px;padding:0 2px;box-shadow:0 0 0 2px rgba(232,176,46,.6)}
+.sq{display:flex;gap:8px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:4px 6px 4px 12px}
+.sq input{flex:1;border:0;background:none;color:var(--tx);font:inherit;font-size:17px;padding:10px 0;min-width:0;outline:none}
+.sq input.arq{font-family:Hafs,serif;font-size:22px;direction:rtl}
+.kp{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:8px;direction:rtl}
+.kp button{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:9px;height:40px;font-family:Hafs,serif;font-size:21px;cursor:pointer;padding:0}
+.lm{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.lm button{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--tx);border-radius:12px;padding:4px 10px;cursor:pointer;text-align:center;line-height:1.25}
+.lm button.on{border-color:var(--pri);background:var(--pri);color:#fff}
+.lm button b{font-family:Hafs,serif;font-size:21px;font-weight:400;display:block}
+.lm button small{font-size:11px;opacity:.85}
+.res{padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.res .rf{font-size:12.5px;color:var(--mut);font-weight:700}
+.res .ra{font-family:Hafs,serif;direction:rtl;font-size:21px;line-height:1.9;margin:2px 0}
+.res .rt{font-size:14.5px;line-height:1.5}
+.res .rt mark{background:rgba(232,176,46,.4);color:inherit;border-radius:3px}
 #tjleg{max-width:700px;margin:14px auto 0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-family:system-ui}
 #tjleg button{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:99px;padding:4px 10px 4px 8px;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none}
@@ -212,11 +229,13 @@ html[data-theme=dark] .jgrid button.me{border-color:#fff}
   <img src="icon-192.png" alt="">
   <div class="grow"><div class="t" id="hT">JomNgaji</div><div class="s" id="hS">Istiqamah bersama al-Quran</div></div>
   <button class="ib" onclick="cycleTheme()" aria-label="Tema">🌙</button>
+  <button class="ib" onclick="go('set')" aria-label="Tetapan">⚙️</button>
 </header>
 
 <main>
   <section id="p-home"></section>
   <section id="p-grp" class="hide"></section>
+  <section id="p-cari" class="hide"></section>
   <section id="p-tj" class="hide"></section>
   <section id="p-set" class="hide"></section>
 </main>
@@ -224,9 +243,9 @@ html[data-theme=dark] .jgrid button.me{border-color:#fff}
 <nav class="bot">
   <button data-p="home" class="on" onclick="go('home')"><span>🏠</span>Utama</button>
   <button data-p="baca" onclick="openReader()"><span>📖</span>Baca</button>
+  <button data-p="cari" onclick="go('cari')"><span>🔍</span>Cari</button>
   <button data-p="tj" onclick="go('tj')"><span>🎨</span>Tajwid</button>
-  <button data-p="grp" onclick="go('grp')"><span>🤝</span>Kumpulan</button>
-  <button data-p="set" onclick="go('set')"><span>⚙️</span>Tetapan</button>
+  <button data-p="grp" onclick="go('grp')" class="two"><span>🤝</span>Khatam<br>Berkumpulan</button>
 </nav>
 
 <!-- ============ READER ============ -->
@@ -234,6 +253,7 @@ html[data-theme=dark] .jgrid button.me{border-color:#fff}
   <div class="rh">
     <button class="ib" onclick="closeReader()" aria-label="Kembali">←</button>
     <div class="ti" onclick="jumpMenu()"><b id="rSurah">…</b><span id="rInfo">Muka surat –</span></div>
+    <button class="ib" onclick="closeReader();go('cari')" aria-label="Cari">🔍</button>
     <button class="ib" onclick="toggleBm()" id="bmBtn" aria-label="Penanda">🔖</button>
     <button class="ib" onclick="jumpMenu()" aria-label="Cari">☰</button>
   </div>
@@ -336,11 +356,11 @@ function pattern(){const m=dayMap(),t=today();let sum=0,act=0;for(let i=0;i<14;i
 
 /* ---------- navigasi ---------- */
 let cur="home";
-function go(p){cur=p;["home","tj","grp","set"].forEach(x=>$("#p-"+x).classList.toggle("hide",x!==p));
+function go(p){cur=p;["home","cari","tj","grp","set"].forEach(x=>$("#p-"+x).classList.toggle("hide",x!==p));
   document.querySelectorAll("nav.bot button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
-  const T={home:["JomNgaji",S.name?`Assalamualaikum, ${S.name}`:"Istiqamah bersama al-Quran"],grp:["Khatam Berkumpulan","Bahagi juzuk · saling memotivasi"],tj:["Ilmu Tajwid","Peta minda · jadual · warna dalam mushaf"],set:["Tetapan","Paparan · peringatan · data"]}[p];
+  const T={home:["JomNgaji",S.name?`Assalamualaikum, ${S.name}`:"Istiqamah bersama al-Quran"],grp:["Khatam Berkumpulan","Bahagi juzuk · saling memotivasi"],tj:["Ilmu Tajwid","Peta minda · jadual · warna dalam mushaf"],cari:["Carian ayat","Kata kerja · akar kata · terjemahan"],set:["Tetapan","Paparan · peringatan · data"]}[p];
   $("#hT").textContent=T[0];$("#hS").textContent=T[1];window.scrollTo(0,0);render()}
-function render(){if(cur==="tj")renderTj();else if(cur==="home")renderHome();else if(cur==="grp")renderGrp();else if(cur==="set")renderSet()}
+function render(){if(cur==="cari")renderCari();else if(cur==="tj")renderTj();else if(cur==="home")renderHome();else if(cur==="grp")renderGrp();else if(cur==="set")renderSet()}
 
 /* ---------- tema ---------- */
 const THEMES={light:"☀️ Cerah",sepia:"📜 Sepia",dark:"🌙 Malam"};
@@ -431,7 +451,7 @@ function drawPage(keepScroll){const qp=$("#qpage"),page=Q.p[rp-1];let h="";
   for(const a of page){const [s,n,txt]=a;
     if(n===1){h+=`<div class="sh">سُورَةُ ${Q.s[s-1][0]}</div>`;if(s!==1&&s!==9)h+=`<div class="basm">${Q.p[0][0][2].replace(/\s*[\u00a0]?[٠-٩]+$/,"")}</div>`}
     const bm=S.bm&&S.bm.s===s&&S.bm.a===n;
-    h+=`<span class="ay${bm?" bm":""}" data-s="${s}" data-a="${n}">${S.tj.on?tjAyah(txt,s,n):txt}</span> `}
+    h+=`<span class="ay${bm?" bm":""}" data-s="${s}" data-a="${n}">${S.tj.on||(HL&&HL.s===s&&HL.a===n)?tjAyah(txt,s,n):txt}</span> `}
   qp.innerHTML=h;tjLegend();trRender();$("#tjBtn").classList.toggle("on",S.tj.on);qp.classList.toggle("ctr",rp<=2);const fp=fontPx();qp.style.fontSize=fp+"px";qp.style.lineHeight=rp<=2?"2.4":"2.15";
   const s0=Q.s[page[0][0]-1];$("#rSurah").textContent="Surah "+s0[1];$("#rInfo").textContent=`Muka surat ${rp}, Juz' ${juzOf(rp)}`;$("#pgnum").textContent=`— ${rp} —`;
   if(!keepScroll)$("#rbody").scrollTop=0;
@@ -489,14 +509,69 @@ async function trAyahSheet(s,a){if(!TRD[S.tr.lang])try{await trLoad(S.tr.lang)}c
 function trShare(s,a){const ar=(Q.p.flat().find(x=>x[0]===s&&x[1]===a)||[])[2]||"";const t=`${ar}\n\n"${trText(s,a)}"\n— ${Q.s[s-1][1]} ${s}:${a}\n\n(Dikongsi melalui JomNgaji)`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(t);toast("Disalin ✓")}}
 
 /* =====================================================================
+   CARIAN — akar kata / kata kerja (Quranic Arabic Corpus) & terjemahan
+   ===================================================================== */
+let SD=null,HL=null,SQ={q:"",verb:true,lem:-1,n:40,kp:false};
+async function loadSD(){if(SD)return SD;const r=await fetch("search.json");SD=await r.json();SD.byRoot={};SD.l.forEach((x,i)=>{const k=arN(x[2]);(SD.byRoot[k]=SD.byRoot[k]||[]).push(i)});return SD}
+const arN=t=>String(t).replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u06DE\u00A0]/g,"").replace(/[ٱأإآءؤئ]/g,m=>({ؤ:"و",ئ:"ي"})[m]||"ا").replace(/ى/g,"ي").replace(/ة/g,"ه");
+const latN=t=>String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const isAr=t=>/[\u0600-\u06FF]/.test(t);
+let AYI=null;function ayIndex(){if(AYI)return AYI;AYI=[];Q.p.forEach((pg,pi)=>pg.forEach(x=>{AYI[gIdx(x[0],x[1])]={s:x[0],a:x[1],p:pi+1,t:x[2]}}));return AYI}
+const POPULAR=[["قول","berkata"],["امن","beriman"],["كفر","kufur"],["علم","mengetahui"],["عمل","beramal"],["صبر","bersabar"],["شكر","bersyukur"],["ذكر","mengingati"],["خلق","mencipta"],["رزق","memberi rezeki"],["هدي","memberi petunjuk"],["غفر","mengampun"],["رحم","merahmati"],["توب","bertaubat"],["دعو","berdoa / menyeru"],["سجد","sujud"],["نفق","berinfak"],["وقي","bertakwa"],["جهد","berjihad"],["صلو","solat"],["سمع","mendengar"],["عبد","menyembah"],["سبح","bertasbih"],["حمد","memuji"],["ظلم","menzalimi"],["نزل","menurunkan"],["كتب","menulis"],["توكل","bertawakal"]];
+const ASP=["","madhi","mudhari'","amr"];
+async function renderCari(){const el=$("#p-cari");if(!Q)await loadQ();
+  el.innerHTML=`<div class="sq"><span>🔍</span><input id="sqI" class="${isAr(SQ.q)?"arq":""}" placeholder="Cth: sabar · صبر · patience" value="${esc(SQ.q)}" oninput="this.className=isAr(this.value)?'arq':'';sqDeb()" onkeydown="if(event.key==='Enter'){this.blur();sqRun()}" enterkeyhint="search"><button class="btn sm" onclick="SQ.kp=!SQ.kp;renderCari()" aria-label="Papan kekunci Arab">⌨️ ع</button>${SQ.q?`<button class="btn sm" onclick="SQ.q='';SQ.lem=-1;renderCari()">✕</button>`:""}</div>
+  ${SQ.kp?`<div class="kp">${"ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي ء".split(" ").map(c=>`<button onclick="kpType('${c}')">${c}</button>`).join("")}<button onclick="kpType('⌫')" style="font-family:system-ui;font-size:17px">⌫</button><button onclick="kpType(' ')" style="font-family:system-ui;font-size:13px;grid-column:span 2">jarak</button><button onclick="sqRun()" style="font-family:system-ui;font-size:13px;grid-column:span 2;background:var(--pri);color:#fff">Cari</button></div>`:""}
+  <div id="sqOut"></div>`;
+  if(SQ.q)sqRun(true);else sqHome()}
+function kpType(c){const i=$("#sqI");if(c==="⌫")i.value=i.value.slice(0,-1);else i.value+=c;i.className=isAr(i.value)?"arq":"";SQ.q=i.value;clearTimeout(sqT);sqT=setTimeout(()=>sqRun(),500)}
+let sqT=null;function sqDeb(){clearTimeout(sqT);sqT=setTimeout(()=>sqRun(),450)}
+function sqHome(){$("#sqOut").innerHTML=`<h2 class="sec">Kata kerja popular</h2><div class="card"><div class="mut" style="font-size:13.5px;margin-bottom:8px">Ketik untuk melihat semua ayat yang menggunakan kata kerja daripada akar kata tersebut.</div><div class="btns">${POPULAR.map(([r,m])=>`<button class="chip" onclick="sqSet('${r}')"><bdi style="font-family:Hafs;font-size:20px">${r}</bdi> · ${m}</button>`).join("")}</div></div>
+  <div class="card mut" style="font-size:13.5px"><b>Cara mencari</b><br>• <b>Perkataan Melayu/Inggeris/Cina/Tamil</b> — dicari dalam terjemahan (${S.tr.lang?TR[S.tr.lang][0]:"Bahasa Melayu"}).<br>• <b>Akar kata Arab</b> (3–4 huruf, cth: صبر) — semua perkataan daripada akar itu, dikumpulkan mengikut bentuk; tapis kata kerja sahaja dan lihat madhi / mudhari' / amr.<br>• <b>Perkataan Arab</b> (cth: ٱلصَّبْر atau الصبر) — dicari terus dalam teks mushaf.</div>`}
+function sqSet(q){SQ.q=q;SQ.lem=-1;SQ.n=40;renderCari()}
+async function sqRun(keep){const inp=$("#sqI");if(inp&&!keep)SQ.q=inp.value;const q=SQ.q.trim();if(!keep){SQ.lem=-1;SQ.n=40}const out=$("#sqOut");if(!out)return;if(!q){sqHome();return}
+  out.innerHTML=`<div class="mut" style="padding:16px">⏳ Mencari…</div>`;
+  if(isAr(q))return sqArabic(q,out);
+  const l=S.tr.lang||"ms";try{await trLoad(l)}catch(e){out.innerHTML=`<div class="card mut">Terjemahan belum dimuat turun. Sila sambung ke internet.</div>`;return}
+  const D=TRD[l],qn=latN(q),hits=[];const A=ayIndex();const isWord=/^[a-z0-9' -]+$/.test(qn);const re=isWord?new RegExp("(^|[^a-z])"+qn.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i"):null;
+  D.forEach((t,i)=>{const n=latN(t);if(re?re.test(n):n.includes(qn))hits.push(i)});
+  sqList(out,`<b>${hits.length}</b> ayat mengandungi "${esc(q)}" dalam terjemahan ${TR[l][0]}`,hits.map(i=>({i})),q,l)}
+async function sqArabic(q,out){await loadSD();const qn=arN(q).replace(/\s+/g,"");const A=ayIndex();
+  let lems=SD.byRoot[qn]||[];let mode="root";
+  if(!lems.length){lems=SD.l.map((x,i)=>arN(x[0])===arN(q).trim()?i:-1).filter(i=>i>=0);mode="lemma"}
+  if(lems.length){const tot=lems.reduce((a,i)=>a+SD.o[i].length,0);const vl=lems.filter(i=>SD.l[i][1]==="V");const vt=vl.reduce((a,i)=>a+SD.o[i].length,0);
+    const show=(SQ.verb&&vl.length?vl:lems).slice().sort((a,b)=>SD.o[b].length-SD.o[a].length);
+    if(SQ.lem>=0&&!show.includes(SQ.lem))SQ.lem=-1;
+    const sel=SQ.lem>=0?[SQ.lem]:show;let occ=[];sel.forEach(li=>SD.o[li].forEach(v=>occ.push([v,li])));occ.sort((a,b)=>a[0]-b[0]);
+    const asp=[0,0,0,0];occ.forEach(([v,li])=>{if(SD.l[li][1]==="V")asp[v&3]++});
+    const items=occ.map(([v,li])=>{const w=(v>>2)&255,gi=v>>10;return{i:gi,w,li,asp:SD.l[li][1]==="V"?v&3:0}});
+    const head=`<div class="card"><div class="row"><div class="grow"><div class="mut" style="font-size:12.5px">${mode==="root"?"AKAR KATA":"LEMA"}</div><div style="font-family:Hafs;font-size:30px;direction:rtl;text-align:left">${esc(mode==="root"?SD.l[lems[0]][2].split("").join(" "):SD.l[lems[0]][0])}</div></div><div style="text-align:right;font-size:13.5px"><b>${tot}</b> kali<br><span class="mut">kata kerja: <b>${vt}</b></span></div></div>
+      <div class="btns" style="margin-top:8px"><button class="chip ${SQ.verb?"on":""}" onclick="SQ.verb=!SQ.verb;SQ.lem=-1;SQ.n=40;sqRun(true)">${SQ.verb?"✓ ":""}Kata kerja sahaja</button></div>
+      <div class="lm" style="margin-top:8px"><button class="${SQ.lem<0?"on":""}" onclick="SQ.lem=-1;SQ.n=40;sqRun(true)"><b>كل</b><small>Semua · ${show.reduce((a,i)=>a+SD.o[i].length,0)}</small></button>${show.map(li=>`<button class="${SQ.lem===li?"on":""}" onclick="SQ.lem=${li};SQ.n=40;sqRun(true)"><b>${SD.l[li][0]}</b><small>${SD.l[li][1]==="V"?"kata kerja":"kata nama"} · ${SD.o[li].length}</small></button>`).join("")}</div>
+      ${asp[1]+asp[2]+asp[3]?`<div class="mut" style="font-size:13px">Fi'il madhi (lampau): <b>${asp[1]}</b> · mudhari' (kini/akan): <b>${asp[2]}</b> · amr (suruhan): <b>${asp[3]}</b></div>`:""}</div>`;
+    const l=S.tr.lang||"ms";try{await trLoad(l)}catch(e){}
+    return sqList(out,head,items,null,l)}
+  // carian teks Arab terus
+  const qq=arN(q).trim();const hits=[];A.forEach((x,i)=>{if(x&&arN(x.t).includes(qq))hits.push({i})});const l=S.tr.lang||"ms";try{await trLoad(l)}catch(e){}
+  sqList(out,`<b>${hits.length}</b> ayat mengandungi <span style="font-family:Hafs;font-size:20px">${esc(q)}</span> dalam teks mushaf${hits.length?"":`<div class="mut" style="font-size:13px;margin-top:6px">Tiada padanan akar kata. Cuba taip akar 3 huruf, cth: صبر</div>`}`,hits,null,l)}
+let SQL=null;
+function sqList(out,head,items,lq,l){SQL={out,head,items,lq,l};const D=TRD[l],A=ayIndex(),it=items.slice(0,SQ.n);
+  const markT=t=>{t=esc(t);if(!lq)return t;const qn=lq.trim();if(!qn)return t;try{return t.replace(new RegExp("("+qn.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig"),"<mark>$1</mark>")}catch(e){return t}};
+  out.innerHTML=(head.startsWith("<div")?head:`<div class="card">${head}</div>`)+`<div class="card" style="padding:4px 12px">${it.map(x=>{const a=A[x.i];if(!a)return"";const ws=a.t.replace(/\u00a0[٠-٩]+$/,"").split(" ");let ar=a.t;
+    if(x.w&&ws.length>=x.w){const lo=Math.max(0,x.w-5),hi=Math.min(ws.length,x.w+4);ar=(lo>0?"… ":"")+ws.slice(lo,hi).map((w,k)=>lo+k===x.w-1?`<mark class="hlw">${w}</mark>`:w).join(" ")+(hi<ws.length?" …":"")}
+    else if(ws.length>14)ar=ws.slice(0,14).join(" ")+" …";
+    return `<div class="res" onclick="sqOpen(${a.s},${a.a},${x.w||0})"><div class="rf">${esc(Q.s[a.s-1][1])} ${a.s}:${a.a} · m/s ${a.p}${x.asp?` · <span class="pill">${ASP[x.asp]}</span>`:""}</div><div class="ra">${ar}</div>${D?`<div class="rt" lang="${l}">${markT(D[x.i])}</div>`:""}</div>`}).join("")||`<div class="mut" style="padding:14px 0">Tiada hasil.</div>`}</div>${items.length>SQ.n?`<button class="btn blk" onclick="SQ.n+=40;sqList(SQL.out,SQL.head,SQL.items,SQL.lq,SQL.l)">Tunjuk lagi (${items.length-SQ.n} lagi)</button>`:""}<div class="mut" style="font-size:11.5px;margin:10px 4px">Data morfologi: Quranic Arabic Corpus (corpus.quran.com). Terjemahan: ${TR[l][1]}.</div>`}
+function sqOpen(s,a,w){const n=((Q.p[pageOf(s,a)-1].find(x=>x[0]===s&&x[1]===a)||[])[2]||"").replace(/\u00a0[٠-٩]+$/,"").split(" ").length;HL={s,a,w,n};openReader(pageOf(s,a));setTimeout(()=>{const el=document.querySelector(".hlw")||document.querySelector(`.ay[data-s="${s}"][data-a="${a}"]`);if(el)el.scrollIntoView({block:"center",behavior:"smooth"})},400);setTimeout(()=>{HL=null},800)}
+
+/* =====================================================================
    TAJWID — warna kalimah dalam mushaf & pelajaran
    ===================================================================== */
 const harL=(h,sh)=>/harakat|dengung/i.test(h)?h:h+(sh?" hrkt":" harakat");
 const tjCol=k=>S.theme==="dark"?TJ.RULES[k].cd:TJ.RULES[k].c;
 let tjPageRules={};
 function tjOff(){if(S.tj.solo){const o={};TJ.ORDER.forEach(k=>o[k]=k!==S.tj.solo);return o}return S.tj.off||{}}
-function tjAyah(txt,s,n){const m=txt.match(/\u00a0[٠-٩]+$/),num=m?m[0]:"",body=m?txt.slice(0,-num.length):txt;const words=body.split(" ");const res=TJ.analyse(words),off=tjOff();
-  return words.map((w,i)=>{const k=TJ.primary(res[i],off);if(!k)return w;tjPageRules[k]=(tjPageRules[k]||0)+1;const all=[...res[i]].filter(x=>!off[x]).sort((a,b)=>TJ.RULES[a].pr-TJ.RULES[b].pr).join(",");return `<span class="tw" data-r="${all}" style="color:${tjCol(k)}">${w}</span>`}).join(" ")+num}
+function tjAyah(txt,s,n){const m=txt.match(/\u00a0[٠-٩]+$/),num=m?m[0]:"",body=m?txt.slice(0,-num.length):txt;const words=body.split(" ");const res=S.tj.on?TJ.analyse(words):words.map(()=>new Set()),off=tjOff();const hw=HL&&HL.s===s&&HL.a===n&&HL.w&&HL.n===words.length?HL.w-1:-1;
+  return words.map((w,i)=>{if(i===hw)w=`<mark class="hlw">${w}</mark>`;const k=TJ.primary(res[i],off);if(!k)return w;tjPageRules[k]=(tjPageRules[k]||0)+1;const all=[...res[i]].filter(x=>!off[x]).sort((a,b)=>TJ.RULES[a].pr-TJ.RULES[b].pr).join(",");return `<span class="tw" data-r="${all}" style="color:${tjCol(k)}">${w}</span>`}).join(" ")+num}
 function tjLegend(){const el=$("#tjleg");if(!S.tj.on){el.innerHTML="";tjPageRules={};return}
   const ks=TJ.ORDER.filter(k=>tjPageRules[k]);el.innerHTML=(S.tj.solo?`<button onclick="S.tj.solo=null;save();drawPage(true)" style="border-color:${tjCol(S.tj.solo)}">🔎 Fokus: ${TJ.RULES[S.tj.solo].name} ✕</button>`:"")+ks.map(k=>`<button onclick="tjRuleSheet('${k}')"><i class="dot" style="background:${tjCol(k)}"></i>${TJ.RULES[k].name}</button>`).join("")+`<button onclick="closeReader();go('tj')">📚 Pelajaran</button>`;tjPageRules={}}
 function tjToggle(){S.tj.on=!S.tj.on;if(!S.tj.on)S.tj.solo=null;save();drawPage(true);toast(S.tj.on?"🎨 Warna tajwid: ON — ketik kalimah berwarna untuk nama hukum":"Warna tajwid: OFF")}

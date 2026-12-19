@@ -49,6 +49,7 @@
   const IKHFA = 'تثجدذزسشصضطظفقك';
 
   function tokens(word) {
+    word = word.replace(/^\u06DE\u00A0/, '');
     const t = [];
     for (const ch of word) {
       if (ch === '\u00A0') break;
