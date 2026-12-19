@@ -129,13 +129,19 @@ html[data-theme=dark] .jgrid button.me{border-color:#fff}
 @keyframes draw{to{stroke-dashoffset:0}}
 .fade{animation:fu .8s ease both}
 @keyframes fu{from{opacity:0;transform:translateY(14px)}}
+#splash{overflow-y:auto}#splash .logo{width:min(150px,20vh);height:min(150px,20vh);flex:none}#splash .logo img{width:100%;height:100%;border-radius:23%}#splash .logo svg{inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px)}
 #splash h1{font-size:38px;margin:26px 0 2px;letter-spacing:.5px}
 #splash .ayah{font-family:"Hafs";font-size:24px;direction:rtl;margin-top:22px;line-height:2;color:#f6e7bd}
 #splash .tr{font-size:14px;opacity:.85;max-width:340px}
 #splash .spbar{width:140px;height:3px;background:rgba(255,255,255,.2);border-radius:3px;margin:8px auto 0;overflow:hidden}#splash .spbar i{display:block;height:100%;width:100%;background:#f3cd75;transform-origin:left;animation:spb 7s linear forwards}@keyframes spb{from{transform:scaleX(0)}}
 #splash .skip{position:absolute;bottom:calc(26px + env(safe-area-inset-bottom));font-size:13px;opacity:.6}
 #onb{position:fixed;inset:0;z-index:95;background:radial-gradient(circle at 50% 20%,#14805a,#062a1f 75%);color:#fff;display:flex;flex-direction:column;padding:calc(20px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom))}
-#onb .slide{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#onb .slide{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:4px 0}
+#onb .slide>:first-child{margin-top:auto}#onb .slide>:last-child{margin-bottom:auto}
+#onb .logo{width:min(110px,15vh);height:min(110px,15vh);flex:none}#onb .logo img{width:100%;height:100%;border-radius:26%}#onb .logo svg{inset:-10px;width:calc(100% + 20px);height:calc(100% + 20px)}
+#onb h2{font-size:clamp(21px,3.4vh,27px)}#onb p{font-size:15px}
+.feat{padding:9px 12px!important;margin:5px 0!important;font-size:15px;line-height:1.3}.feat small{font-size:13px;opacity:.85}
+#onb .big{font-size:clamp(48px,8vh,74px)!important}
 #onb h2{font-size:27px;margin:18px 0 6px}
 #onb p{opacity:.88;max-width:360px;margin:6px auto}
 #onb .big{font-size:74px;line-height:1}

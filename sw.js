@@ -1,4 +1,4 @@
-const CACHE = 'jomngaji-v2';
+const CACHE = 'jomngaji-v3';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './quran.json', './hafs.woff2', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png'];
 
 self.addEventListener('install', e => {
