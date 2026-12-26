@@ -231,7 +231,7 @@ html[data-theme=dark] .jgrid button.me{border-color:#fff}
   <div class="fade" style="animation-delay:.6s;opacity:.85" id="spGreet"></div>
   <div class="ayah fade" style="animation-delay:1s">وَلَقَدۡ يَسَّرۡنَا ٱلۡقُرۡءَانَ لِلذِّكۡرِ فَهَلۡ مِن مُّدَّكِرٖ</div>
   <div class="tr fade" style="animation-delay:1.3s" data-i="spAyah"></div>
-  <div class="skip"><span data-i="spSkip"></span><div class="spbar"><i></i></div></div>
+  <div class="skip"><div id="spVer" style="margin-bottom:6px"></div><span data-i="spSkip"></span><div class="spbar"><i></i></div></div>
 </div>
 
 <!-- ============ ONBOARDING ============ -->
@@ -303,6 +303,7 @@ html[data-theme=dark] .jgrid button.me{border-color:#fff}
    ===================================================================== */
 const API="https://script.google.com/macros/s/AKfycby5pL1AADW9SdYACMtgO2gcOYkpYXyUGSjxXghX87fL8BLvGTCzeTYHmWcoKWA98y2h/exec"; // Google Apps Script (Sheet kemajuan kumpulan)
 const NP=604, KEY="jomngaji.v1";
+const APP_VER="1.7", APP_DATE="2026-12-26"; // kemas kini setiap kali app dikemas kini
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const DEF={name:"",theme:"light",font:0,last:1,bm:null,log:[],goal:null,khatams:[],remind:"21:00",autoMark:true,uid:"",onb:false,grp:null,notified:"",tj:null,tr:null};
@@ -867,7 +868,7 @@ function renderSet(){$("#p-set").innerHTML=`<div class="card"><label class="f" s
   <div class="mut" style="font-size:13.5px;margin-top:8px">${L("JomNgaji akan mengingatkan anda jika sasaran hari ini belum tercapai. Untuk peringatan yang pasti berbunyi walaupun app ditutup, tambahkan ke kalendar telefon.","JomNgaji reminds you if today's target is not yet met. For a reminder that rings even when the app is closed, add it to your phone calendar.")}</div>
   <div class="btns" style="margin-top:10px"><button class="btn pri" onclick="addCal()">${L("📅 Tambah ke Kalendar","📅 Add to calendar")}</button><button class="btn" onclick="askNotif()">${L("🔔 Benarkan notifikasi","🔔 Allow notifications")}</button></div></div>
   <h2 class="sec">${L("Data","Data")}</h2><div class="card"><div class="btns"><button class="btn" onclick="exportData()">${L("⬇️ Simpan salinan","⬇️ Back up")}</button><button class="btn" onclick="$('#imp').click()">${L("⬆️ Pulihkan","⬆️ Restore")}</button><button class="btn" onclick="S.onb=false;save();showOnb()">${L("👋 Halaman aluan","👋 Welcome pages")}</button><button class="btn red" onclick="if(confirm(L('Padam semua data JomNgaji pada telefon ini?','Delete all JomNgaji data on this phone?'))){localStorage.removeItem(KEY);location.reload()}">${L("🗑️ Padam","🗑️ Delete")}</button></div><input type="file" id="imp" accept=".json" class="hide" onchange="importData(this)"><div class="mut" style="font-size:13px;margin-top:8px">${S.log.length} ${L("rekod muka surat","page records")} · ${S.khatams.length} khatam</div></div>
-  <h2 class="sec">${L("Tentang","About")}</h2><div class="card mut" style="font-size:13.5px">${L("JomNgaji v1.0 · Teks al-Quran Rasm Uthmani riwayat Hafs dan fon daripada Kompleks Percetakan al-Quran Raja Fahd (KFGQPC), susunan Mushaf Madinah 604 muka surat. Data disimpan pada telefon anda; kemajuan kumpulan disimpan dalam Google Sheet.<br><br>Terjemahan: Melayu — Abdullah Muhammad Basmeih; Inggeris — Saheeh International; Cina — Muhammad Makin; Tamil — Abdulhameed Baqavi (melalui Tanzil, QuranEnc & fawazahmed0/quran-api).<br><br>Data akar kata & kata kerja: Quranic Arabic Corpus (corpus.quran.com).","JomNgaji v1.0 · Uthmani-script Quran text (Hafs narration) and font from the King Fahd Glorious Quran Printing Complex (KFGQPC), Madinah Mushaf layout of 604 pages. Your data is stored on your phone; group progress is stored in a Google Sheet.<br><br>Translations: Malay — Abdullah Muhammad Basmeih; English — Saheeh International; Chinese — Muhammad Makin; Tamil — Abdulhameed Baqavi (via Tanzil, QuranEnc & fawazahmed0/quran-api).<br><br>Root & verb data: Quranic Arabic Corpus (corpus.quran.com).")}</div>`;renderOffline()}
+  <h2 class="sec">${L("Tentang","About")}</h2><div class="card"><div class="row"><img src="icon-192.png" style="width:48px;height:48px;border-radius:12px"><div class="grow"><b style="font-size:17px">JomNgaji</b><div class="mut" style="font-size:13.5px">${L("Versi","Version")} <b>${APP_VER}</b> · ${L("dikemas kini","updated")} <b>${fmtD(APP_DATE)}</b></div></div></div><button class="btn blk" style="margin-top:10px" onclick="checkUpdate()">${L("🔄 Semak kemas kini","🔄 Check for updates")}</button></div><div class="card mut" style="font-size:13.5px">${L("Teks al-Quran Rasm Uthmani riwayat Hafs dan fon daripada Kompleks Percetakan al-Quran Raja Fahd (KFGQPC), susunan Mushaf Madinah 604 muka surat. Data disimpan pada telefon anda; kemajuan kumpulan disimpan dalam Google Sheet.<br><br>Terjemahan: Melayu — Abdullah Muhammad Basmeih; Inggeris — Saheeh International; Cina — Muhammad Makin; Tamil — Abdulhameed Baqavi (melalui Tanzil, QuranEnc & fawazahmed0/quran-api).<br><br>Data akar kata & kata kerja: Quranic Arabic Corpus (corpus.quran.com).","Uthmani-script Quran text (Hafs narration) and font from the King Fahd Glorious Quran Printing Complex (KFGQPC), Madinah Mushaf layout of 604 pages. Your data is stored on your phone; group progress is stored in a Google Sheet.<br><br>Translations: Malay — Abdullah Muhammad Basmeih; English — Saheeh International; Chinese — Muhammad Makin; Tamil — Abdulhameed Baqavi (via Tanzil, QuranEnc & fawazahmed0/quran-api).<br><br>Root & verb data: Quranic Arabic Corpus (corpus.quran.com).")}</div>`;renderOffline()}
 function addCal(){const [hh,mm]=(S.remind||"21:00").split(":");const d=new Date();const st=`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${hh}${mm}00`;const now=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
   const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//JomNgaji//MS","BEGIN:VEVENT","UID:jomngaji-harian-"+S.uid,"DTSTAMP:"+now,"DTSTART:"+st,"DURATION:PT20M","RRULE:FREQ=DAILY","SUMMARY:"+L("📖 JomNgaji — masa membaca al-Quran","📖 JomNgaji — time to read the Quran"),"DESCRIPTION:"+L("Buka JomNgaji: ","Open JomNgaji: ")+location.origin+location.pathname,"BEGIN:VALARM","TRIGGER:PT0M","ACTION:DISPLAY","DESCRIPTION:Jom ngaji!","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="JomNgaji-reminder.ics";a.click();toast(L("Buka fail .ics untuk menambah ke kalendar","Open the .ics file to add it to your calendar"),3500)}
@@ -878,6 +879,10 @@ function reminderTick(){const st=goalStats(),t=today();if(S.notified===t)return;
 function exportData(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download=`JomNgaji-${today()}.json`;a.click()}
 function importData(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.log))throw 0;S=Object.assign({},DEF,d);save();toast(L("Data dipulihkan ✓","Data restored ✓"));applyStatic();go("home")}).catch(()=>toast(L("Fail tidak sah","Invalid file")))}
 
+async function checkUpdate(){if(!navigator.onLine){toast(L("Perlu internet untuk menyemak kemas kini","Internet is needed to check for updates"));return}toast(L("🔄 Menyemak…","🔄 Checking…"),1500);
+  try{const r=await fetch("index.html?v="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/APP_VER="([^"]+)", APP_DATE="([^"]+)"/);
+    if(m&&m[1]!==APP_VER){toast(L(`⬇️ Versi ${m[1]} tersedia — memuat semula…`,`⬇️ Version ${m[1]} available — reloading…`),2500);const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update();const ks=await caches.keys();for(const k of ks)if(k.startsWith("jomngaji"))await caches.delete(k);setTimeout(()=>location.reload(),1200)}
+    else toast(L(`✅ Anda menggunakan versi terkini (v${APP_VER})`,`✅ You are on the latest version (v${APP_VER})`),3000)}catch(e){toast(L("Tidak dapat menyemak sekarang","Could not check right now"))}}
 /* ---------- modal & perayaan ---------- */
 function openModal(h){const was=$("#modal").classList.contains("on");const sc=$("#sheet").scrollTop;$("#sheet").innerHTML=h;$("#modal").classList.add("on");$("#sheet").scrollTop=was?sc:0;if(!was)history.pushState({m:1},"")}
 let skipPop=0;
@@ -930,7 +935,7 @@ function obFinish(){const t=today(),ram=ramadanRange();
   S.onb=true;save();$("#onb").classList.add("hide");go("home");toast(S.name?`Bismillah, ${esc(S.name)} 🤲`:"Bismillah 🤲",3000)}
 
 /* ---------- mula ---------- */
-applyStatic();$("#spGreet").textContent=S.name?`${greetWord()}, ${S.name}`:L("Istiqamah bersama al-Quran","Consistent with the Quran");
+applyStatic();$("#spVer").textContent=`v${APP_VER} · ${fmtD(APP_DATE)}`;$("#spGreet").textContent=S.name?`${greetWord()}, ${S.name}`:L("Istiqamah bersama al-Quran","Consistent with the Quran");
 setTimeout(hideSplash,7000);
 go("home");loadQ().then(()=>{if(cur==="home")renderHome()});
 checkLink();window.addEventListener("hashchange",checkLink);
