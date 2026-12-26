@@ -1,5 +1,5 @@
-const CACHE = 'jomngaji-v12';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './quran.json', './hafs.woff2', './tajwid.js', './search.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png'];
+const CACHE = 'jomngaji-v13';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './quran.json', './hafs.woff2', './tajwid.js', './search.json', './qrcode.js', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
