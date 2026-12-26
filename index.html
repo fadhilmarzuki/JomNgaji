@@ -99,6 +99,7 @@ html[data-theme=dark] #reader .rh{background:#050807}
 .rtools button{flex:1 1 0;min-width:0;border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:10px;padding:4px 2px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1;min-height:46px}
 .rtools button b{font-size:17px;line-height:1.1}
 .rtools button small{font-size:10.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#dlBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 74px);width:min(94vw,560px);z-index:80;background:#0b3d2e;color:#fff;border-radius:16px;padding:9px 12px;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
 #aubar{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--pri2);color:#fff}
 #aubar button{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:12px;min-width:42px;height:42px;font-size:18px;cursor:pointer}
 #aubar button.pp{background:#f3cd75;color:#3a2a06;min-width:50px;font-size:20px}
@@ -519,7 +520,7 @@ function jmFilter(){const q=($("#jmQ").value||"").toLowerCase().replace(/[^a-z0-
    AUDIO MURATTAL — setiap ayat (everyayah.com, sandaran cdn.islamic.network)
    ===================================================================== */
 const RECS={minshawi:["Muhammad Siddiq al-Minshawi","Minshawy_Murattal_128kbps","ar.minshawi"],husary:["Mahmoud Khalil al-Husary","Husary_128kbps","ar.husary"],alafasy:["Mishary Rashid al-Afasy","Alafasy_128kbps","ar.alafasy"],abdulbasit:["Abdul Basit Abdus Samad (Murattal)","Abdul_Basit_Murattal_192kbps","ar.abdulbasitmurattal"],sudais:["Abdurrahman as-Sudais","Abdurrahmaan_As-Sudais_192kbps","ar.abdurrahmaansudais"],muaiqly:["Maher al-Muaiqly","Maher_AlMuaiqly_64kbps","ar.mahermuaiqly"]};
-const AU={on:false,s:1,a:1,basm:false,rep:0,el:new Audio(),pre:new Audio(),src:0,stopAt:null,err:0};
+const AU={on:false,s:1,a:1,basm:false,rep:0,el:new Audio(),src:0,stopAt:null,prep:null,obj:null,ka:null};
 AU.el.preload="auto";
 const p3=n=>String(n).padStart(3,"0");
 function auUrls(s,a){const r=RECS[S.au.rec]||RECS.minshawi;const g=gIdx(s,a)+1;return [`https://everyayah.com/data/${r[1]}/${p3(s)}${p3(a)}.mp3`,`https://cdn.islamic.network/quran/audio/128/${r[2]}/${g}.mp3`,`https://cdn.islamic.network/quran/audio/64/${r[2]}/${g}.mp3`]}
@@ -527,34 +528,44 @@ function ayCount(s){return Q.s[s-1][2]}
 function auNext(s,a){if(a<ayCount(s))return [s,a+1];if(s<114)return [s+1,1];return null}
 function auPrev(s,a){if(a>1)return [s,a-1];if(s>1)return [s-1,ayCount(s-1)];return null}
 function auCur(){return AU.basm?[1,1]:[AU.s,AU.a]}
-async function auLoad(){const [s,a]=auCur();AU.src=0;const tok=AU.tok=(AU.tok||0)+1;const blob=await auCached(S.au.rec,s,a);if(tok!==AU.tok)return;if(AU.obj){URL.revokeObjectURL(AU.obj);AU.obj=null}
-  if(blob){AU.obj=URL.createObjectURL(blob);AU.src=99;AU.el.src=AU.obj}else AU.el.src=auUrls(s,a)[0];AU.el.playbackRate=S.au.rate||1;const p=AU.el.play();if(p)p.catch(e=>{if(e&&e.name==="NotAllowedError"){AU.paused=true;auUI()}});auUI();auPreload()}
-function auPreload(){const n=AU.basm?[AU.s,AU.a]:auNext(AU.s,AU.a);if(n&&navigator.onLine)auCached(S.au.rec,n[0],n[1]).then(b=>{if(!b){AU.pre.preload="auto";AU.pre.src=auUrls(n[0],n[1])[0]}})}
-AU.el.addEventListener("error",()=>{if(!AU.on)return;const [s,a]=auCur();const u=auUrls(s,a);if(AU.src===99)AU.src=-1;AU.src++;if(AU.src<u.length){AU.el.src=u[AU.src];AU.el.play().catch(()=>{})}else{toast(navigator.onLine?L("Audio tidak dapat dimainkan. Semak sambungan internet.","Audio could not play. Check your internet connection."):L("📴 Tiada internet — ayat ini belum dimuat turun. Muat turun audio dalam ⚙️ Tetapan audio.","📴 Offline — this verse is not downloaded. Download audio in ⚙️ Audio settings."),4500);auStop()}});
+const needBasm=(s,a)=>a===1&&s!==1&&s!==9;
+// item seterusnya dalam jujukan (tanpa ulangan)
+function auNextItem(){if(AU.basm)return{s:AU.s,a:AU.a,basm:false};if(AU.stopAt&&AU.stopAt(AU.s,AU.a))return null;const n=auNext(AU.s,AU.a);return n?{s:n[0],a:n[1],basm:needBasm(n[0],n[1])}:null}
+async function auSrcFor(it){const [s,a]=it.basm?[1,1]:[it.s,it.a];const b=await auCached(S.au.rec,s,a);return b?{src:URL.createObjectURL(b),obj:true}:{src:auUrls(s,a)[0],obj:false}}
+// audio senyap berulang — mengekalkan sesi audio semasa skrin dikunci / antara ayat
+function auKeepAlive(on){try{if(on){if(!AU.ka){const sr=8000,n=sr*6,b=new ArrayBuffer(44+n),v=new DataView(b);const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);AU.ka=new Audio(URL.createObjectURL(new Blob([b],{type:"audio/wav"})));AU.ka.loop=true;AU.ka.volume=0.01}AU.ka.play().catch(()=>{})}else if(AU.ka)AU.ka.pause()}catch(e){}}
+function auSetSrc(src,isObj){if(AU.obj){URL.revokeObjectURL(AU.obj);AU.obj=null}if(isObj)AU.obj=src;AU.src=isObj?99:0;AU.el.src=src;AU.el.playbackRate=S.au.rate||1;const p=AU.el.play();if(p)p.catch(()=>{});}
+async function auLoad(){const tok=AU.tok=(AU.tok||0)+1;const r=await auSrcFor({s:AU.s,a:AU.a,basm:AU.basm});if(tok!==AU.tok){if(r.obj)URL.revokeObjectURL(r.src);return}auSetSrc(r.src,r.obj);auUI();auPrep()}
+// sediakan sumber ayat seterusnya lebih awal supaya pertukaran berlaku serta-merta
+async function auPrep(){if(AU.prep&&AU.prep.obj)URL.revokeObjectURL(AU.prep.src);AU.prep=null;const it=auNextItem();if(!it)return;const tok=AU.tok;const r=await auSrcFor(it);if(tok!==AU.tok||!AU.on){if(r.obj)URL.revokeObjectURL(r.src);return}AU.prep={it,src:r.src,obj:r.obj};
+  if(!r.obj&&navigator.onLine){try{const pre=new Audio();pre.preload="auto";pre.src=r.src}catch(e){}}}
+AU.el.addEventListener("error",()=>{if(!AU.on||!AU.el.getAttribute("src"))return;const [s,a]=auCur();const u=auUrls(s,a);if(AU.src===99)AU.src=-1;AU.src++;if(AU.src<u.length){AU.el.src=u[AU.src];AU.el.play().catch(()=>{})}else{toast(navigator.onLine?L("Audio tidak dapat dimainkan. Semak sambungan internet.","Audio could not play. Check your internet connection."):L("📴 Tiada internet — ayat ini belum dimuat turun. Muat turun audio dalam ⚙️ Tetapan audio.","📴 Offline — this verse is not downloaded. Download audio in ⚙️ Audio settings."),4500);auStop()}});
 AU.el.addEventListener("ended",()=>{if(!AU.on)return;
-  if(AU.basm){AU.basm=false;auLoad();return}
-  const rep=+S.au.rep;AU.rep++;if(rep===0||AU.rep<rep){AU.el.currentTime=0;AU.el.play().catch(()=>{});auUI();return}
-  AU.rep=0;
-  if(AU.stopAt&&AU.stopAt(AU.s,AU.a)){auStop(true);toast(L("⏹ Audio selesai","⏹ Audio finished"));return}
-  const n=auNext(AU.s,AU.a);if(!n){auStop(true);return}auGo(n[0],n[1])});
-AU.el.addEventListener("play",auUI);AU.el.addEventListener("pause",auUI);
-function auGo(s,a){AU.s=s;AU.a=a;AU.rep=0;AU.basm=(a===1&&s!==1&&s!==9);auFollow();auLoad()}
+  if(!AU.basm){const rep=+S.au.rep;if(rep===0||AU.rep+1<rep){AU.rep++;AU.el.currentTime=0;AU.el.play().catch(()=>{});auUI();return}}
+  AU.rep=0;const it=auNextItem();
+  if(!it){auStop(true);toast(L("⏹ Audio selesai","⏹ Audio finished"));return}
+  const sameSura=AU.s;AU.s=it.s;AU.a=it.a;AU.basm=it.basm;
+  if(AU.prep&&AU.prep.it.s===it.s&&AU.prep.it.a===it.a&&AU.prep.it.basm===it.basm){const p=AU.prep;AU.prep=null;AU.tok=(AU.tok||0)+1;auSetSrc(p.src,p.obj);auUI();auPrep()}
+  else auLoad();
+  if(!it.basm||sameSura!==it.s)auFollow()});
+AU.el.addEventListener("play",()=>{auKeepAlive(true);auUI()});AU.el.addEventListener("pause",()=>{if(AU.el.ended)return;if(AU.on&&!AU.el.ended&&AU.el.currentTime>0&&AU.el.currentTime<AU.el.duration)auKeepAlive(false);auUI()});
+function auGo(s,a){AU.s=s;AU.a=a;AU.rep=0;AU.basm=needBasm(s,a);auFollow();auLoad()}
 function auFollow(){if($("#reader").classList.contains("hide"))return;const p=pageOf(AU.s,AU.a);if(p!==rp){rp=p;drawPage()}else{document.querySelectorAll(".ay.playing").forEach(x=>x.classList.remove("playing"));const el=document.querySelector(`.ay[data-s="${AU.s}"][data-a="${AU.a}"]`);if(el)el.classList.add("playing")}
-  const el=document.querySelector(".ay.playing");if(el)el.scrollIntoView({block:"center",behavior:"smooth"})}
-function auStopRule(){const st=S.au.stop,s0=AU.s,p0=pageOf(AU.s,AU.a),j0=juzOf(p0);
+  if(document.hidden)return;const el=document.querySelector(".ay.playing");if(el)el.scrollIntoView({block:"center",behavior:"smooth"})}
+function auStopRule(){const st=S.au.stop,p0=pageOf(AU.s,AU.a),j0=juzOf(p0);
   if(st==="page")return (s,a)=>{const n=auNext(s,a);return !n||pageOf(n[0],n[1])!==p0};
   if(st==="surah")return (s,a)=>a===ayCount(s);
   if(st==="juz")return (s,a)=>{const n=auNext(s,a);return !n||juzOf(pageOf(n[0],n[1]))!==j0};
   return null}
-async function auPlayFrom(s,a){await loadQ();AU.on=true;AU.err=0;AU.paused=false;$("#aubar").classList.remove("hide");$("#auBtn").classList.add("on");AU.s=s;AU.a=a;AU.stopAt=auStopRule();auGo(s,a);auMedia()}
+async function auPlayFrom(s,a){await loadQ();AU.on=true;$("#aubar").classList.remove("hide");$("#auBtn").classList.add("on");AU.s=s;AU.a=a;AU.stopAt=auStopRule();auKeepAlive(true);auGo(s,a);auMedia()}
 function auStart(){if(AU.on){auToggle();return}const a=selAy?[+selAy[0],+selAy[1]]:[Q.p[rp-1][0][0],Q.p[rp-1][0][1]];auPlayFrom(a[0],a[1])}
-function auToggle(){if(!AU.on)return;if(AU.el.paused){AU.el.play().catch(()=>{})}else AU.el.pause();auUI()}
+function auToggle(){if(!AU.on)return;if(AU.el.paused){auKeepAlive(true);AU.el.play().catch(()=>{})}else{AU.el.pause();auKeepAlive(false)}auUI()}
 function auStep(d){if(!AU.on)return;const n=d>0?auNext(AU.s,AU.a):auPrev(AU.s,AU.a);if(n)auGo(n[0],n[1])}
-function auStop(quiet){AU.on=false;AU.el.pause();AU.el.removeAttribute("src");AU.el.load();$("#aubar").classList.add("hide");$("#auBtn").classList.remove("on");document.querySelectorAll(".ay.playing").forEach(x=>x.classList.remove("playing"));try{navigator.mediaSession.playbackState="none"}catch(e){}}
-function auUI(){if(!AU.on)return;$("#auPP").textContent=AU.el.paused?"▶":"⏸";const sn=Q.s[AU.s-1][1];$("#auT").textContent=`${sn} ${AU.s}:${AU.a}${AU.basm?" · Basmalah":""}`;
+function auStop(quiet){AU.on=false;AU.tok=(AU.tok||0)+1;AU.el.pause();AU.el.removeAttribute("src");AU.el.load();if(AU.obj){URL.revokeObjectURL(AU.obj);AU.obj=null}if(AU.prep&&AU.prep.obj)URL.revokeObjectURL(AU.prep.src);AU.prep=null;auKeepAlive(false);$("#aubar").classList.add("hide");$("#auBtn").classList.remove("on");document.querySelectorAll(".ay.playing").forEach(x=>x.classList.remove("playing"));try{navigator.mediaSession.playbackState="none"}catch(e){}}
+function auUI(){if(!AU.on)return;$("#auPP").textContent=AU.el.paused&&!AU.el.ended?"▶":"⏸";const sn=Q.s[AU.s-1][1];$("#auT").textContent=`${sn} ${AU.s}:${AU.a}${AU.basm?" · Basmalah":""}`;
   const rep=+S.au.rep;$("#auS").textContent=`${RECS[S.au.rec][0]}${rep!==1?` · 🔁 ${rep===0?"∞":(AU.rep+1)+"/"+rep}`:""}${(S.au.rate||1)!==1?` · ${S.au.rate}×`:""}`;
-  try{navigator.mediaSession.playbackState=AU.el.paused?"paused":"playing";navigator.mediaSession.metadata=new MediaMetadata({title:`${sn} — ${L("ayat","verse")} ${AU.a}`,artist:RECS[S.au.rec][0],album:"JomNgaji",artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]})}catch(e){}}
-function auMedia(){try{const m=navigator.mediaSession;m.setActionHandler("play",()=>AU.el.play());m.setActionHandler("pause",()=>AU.el.pause());m.setActionHandler("nexttrack",()=>auStep(1));m.setActionHandler("previoustrack",()=>auStep(-1));m.setActionHandler("stop",()=>auStop())}catch(e){}}
+  try{navigator.mediaSession.playbackState=AU.el.paused&&!AU.el.ended?"paused":"playing";navigator.mediaSession.metadata=new MediaMetadata({title:`${sn} — ${L("ayat","verse")} ${AU.a}`,artist:RECS[S.au.rec][0],album:"JomNgaji",artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]})}catch(e){}}
+function auMedia(){try{const m=navigator.mediaSession;m.setActionHandler("play",()=>{if(AU.el.paused)auToggle()});m.setActionHandler("pause",()=>{if(!AU.el.paused)auToggle()});m.setActionHandler("nexttrack",()=>auStep(1));m.setActionHandler("previoustrack",()=>auStep(-1));m.setActionHandler("stop",()=>auStop())}catch(e){}}
 function auMenu(){const ch=(cur,v,lab,fn)=>`<button class="chip ${String(cur)===String(v)?"on":""}" onclick="${fn}">${lab}</button>`;
   openModal(`<div class="mh"><b>${L("🎧 Tetapan audio","🎧 Audio settings")}</b><button onclick="closeModal()">✕</button></div>
   <label class="f" style="margin-top:0">${L("Qari","Reciter")}</label><div class="list">${Object.entries(RECS).map(([k,v])=>`<button onclick="auSet('rec','${k}')"><span class="no">${S.au.rec===k?"✓":"🎙"}</span><div class="grow"><b>${v[0]}</b></div></button>`).join("")}</div>
@@ -577,34 +588,47 @@ const kbps=()=>+((RECS[S.au.rec][1].match(/(\d+)kbps/)||[0,128])[1]);
 const estMB=n=>Math.max(1,Math.round(n*0.17*kbps()/128));
 function ayList(kind,v){const out=[];if(kind==="s"){for(let a=1;a<=ayCount(v);a++)out.push([v,a])}else{const [p1,p2]=jR(v);for(let p=p1;p<=p2;p++)Q.p[p-1].forEach(x=>out.push([x[0],x[1]]))}return out}
 function dlCount(list){let n=0;list.forEach(([s,a])=>{if(DLS&&DLS.has(p3(s)+p3(a)))n++});return n}
-let dlTab="s",DLJOB=null;
+let dlTab="s",DLJOB=null,DLQ=[],DLWL=null;
+const dlLabel=(k,v)=>k==="s"?Q.s[v-1][1]:L("Juzuk ","Juz ")+v;
+function dlRowState(k,v,l){const n=dlCount(l);if(DLJOB&&DLJOB.k===k&&DLJOB.v===v){const p=Math.round((DLJOB.done+DLJOB.fail)/DLJOB.total*100);return{ic:`<b style="color:var(--pri)">${p}%</b>`,sub:`⬇️ ${L("Sedang dimuat turun","Downloading")} · ${DLJOB.done}/${DLJOB.total}`,bar:p}}
+  if(DLQ.some(q=>q.k===k&&q.v===v))return{ic:"⏳",sub:L("⏳ Dalam giliran","⏳ Queued")};
+  return{ic:n>=l.length?"✅":"⬇️",sub:`${l.length} ${L("ayat","verses")} · ±${estMB(l.length)} MB${n&&n<l.length?` · ${n}/${l.length}`:""}`}}
+function dlRow(k,v,title){const l=ayList(k,v),st=dlRowState(k,v,l),done=dlCount(l)>=l.length;
+  return `<button id="dlr-${k}-${v}" onclick="dlStart('${k}',${v})"><span class="no">${done?"✓":v}</span><div class="grow"><b>${esc(title)}</b><div class="mut dls" style="font-size:12.5px">${st.sub}</div>${st.bar!=null?`<div class="prog" style="height:5px;margin-top:4px"><i style="width:${st.bar}%"></i></div>`:""}</div><span class="dli">${st.ic}</span></button>`}
 async function dlMenu(){await loadQ();await dlScan();const sh=k=>`<button class="chip ${dlTab===k?"on":""}" onclick="dlTab='${k}';dlMenu()">${k==="s"?"Surah":L("Juzuk","Juz")}</button>`;
-  let rows="";if(dlTab==="s")Q.s.forEach((x,i)=>{const s=i+1,l=ayList("s",s),n=dlCount(l);rows+=`<button onclick="dlStart('s',${s})"><span class="no">${n>=l.length?"✓":s}</span><div class="grow"><b>${esc(x[1])}</b><div class="mut" style="font-size:12.5px">${l.length} ${L("ayat","verses")} · ±${estMB(l.length)} MB${n&&n<l.length?` · ${n}/${l.length}`:""}</div></div><span>${n>=l.length?"✅":"⬇️"}</span></button>`});
-  else for(let j=1;j<=30;j++){const l=ayList("j",j),n=dlCount(l);rows+=`<button onclick="dlStart('j',${j})"><span class="no">${n>=l.length?"✓":j}</span><div class="grow"><b>${L("Juzuk","Juz")} ${j}</b><div class="mut" style="font-size:12.5px">${l.length} ${L("ayat","verses")} · ±${estMB(l.length)} MB${n&&n<l.length?` · ${n}/${l.length}`:""}</div></div><span>${n>=l.length?"✅":"⬇️"}</span></button>`}
+  let rows="";if(dlTab==="s")Q.s.forEach((x,i)=>rows+=dlRow("s",i+1,x[1]));else for(let j=1;j<=30;j++)rows+=dlRow("j",j,L("Juzuk ","Juz ")+j);
   let est="";try{const e=await navigator.storage.estimate();est=` · ${L("storan digunakan","storage used")} ${Math.round(e.usage/1048576)} MB`}catch(e){}
   openModal(`<div class="mh"><b>${L("⬇️ Audio luar talian","⬇️ Offline audio")}</b><button onclick="closeModal()">✕</button></div>
-  <div class="mut" style="font-size:13.5px">${L("Qari","Reciter")}: <b>${RECS[S.au.rec][0]}</b> · ${DLS.size} ${L("ayat dimuat turun","verses downloaded")}${est}</div>
-  <div id="dlProg"></div>
+  <div class="mut" style="font-size:13.5px">${L("Qari","Reciter")}: <b>${RECS[S.au.rec][0]}</b> · <span id="dlCnt">${DLS.size}</span> ${L("ayat dimuat turun","verses downloaded")}${est}</div>
   <div class="btns" style="margin:10px 0">${sh("s")}${sh("j")}${DLS.size?`<button class="chip" style="margin-left:auto;color:var(--bad)" onclick="dlClear()">${L("🗑️ Padam audio","🗑️ Delete audio")}</button>`:""}</div>
-  <div class="mut" style="font-size:12.5px;margin-bottom:4px">${L("Ketik untuk muat turun. Gunakan Wi-Fi — satu juzuk ±","Tap to download. Use Wi-Fi — one juz is about ")}${estMB(240)} MB${L(", seluruh al-Quran ±",", the whole Quran about ")}${Math.round(estMB(6236)/100)/10} GB.</div>
-  <div class="list">${rows}</div>`);if(DLJOB)dlProgUI()}
-async function dlStart(kind,v){if(DLJOB){toast(L("Muat turun lain sedang berjalan","Another download is running"));return}if(!navigator.onLine){toast(L("Perlu internet untuk memuat turun","Internet is needed to download"));return}
-  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-  const list=[[1,1],...ayList(kind,v)].filter(([s,a])=>!(DLS&&DLS.has(p3(s)+p3(a))));
-  const label=kind==="s"?Q.s[v-1][1]:L("Juzuk ","Juz ")+v;
-  if(!list.length){toast(L("✅ Sudah dimuat turun","✅ Already downloaded"));return}
-  DLJOB={label,total:list.length,done:0,fail:0,stop:false,rec:S.au.rec};dlProgUI();
-  const c=await caches.open(AUC);let i=0,firstFails=0;
-  const worker=async()=>{while(i<list.length&&!DLJOB.stop){const [s,a]=list[i++];let ok=false;
-    for(const u of auUrls(s,a)){try{const r=await fetch(u,{mode:"cors"});if(r.ok){const b=await r.blob();if(b.size>500){await c.put(auKey(DLJOB.rec,s,a),new Response(b,{headers:{"Content-Type":"audio/mpeg"}}));ok=true;break}}}catch(e){}}
-    if(ok){DLJOB.done++;DLS&&DLS.add(p3(s)+p3(a))}else{DLJOB.fail++;if(DLJOB.done===0&&++firstFails>=6){DLJOB.stop=true;DLJOB.blocked=true}}
-    dlProgUI()}};
-  await Promise.all([worker(),worker(),worker(),worker()]);
-  const J=DLJOB;DLJOB=null;
-  toast(J.blocked?L("⚠️ Pelayan audio tidak membenarkan muat turun. Cuba qari lain.","⚠️ The audio server blocked the download. Try another reciter."):J.stop?L("⏹ Muat turun dihentikan","⏹ Download stopped"):J.fail?L(`⬇️ ${J.label}: ${J.done} berjaya, ${J.fail} gagal — ketik semula untuk cuba lagi`,`⬇️ ${J.label}: ${J.done} done, ${J.fail} failed — tap again to retry`):L(`✅ ${J.label} sedia untuk luar talian`,`✅ ${J.label} ready offline`),4500);
-  if($("#modal").classList.contains("on")&&$("#dlProg"))dlMenu();if(cur==="set")renderSet()}
-function dlProgUI(){const el=$("#dlProg");if(!el||!DLJOB)return;const p=Math.round((DLJOB.done+DLJOB.fail)/DLJOB.total*100);
-  el.innerHTML=`<div class="card" style="margin:10px 0"><div class="row"><b class="grow">⬇️ ${esc(DLJOB.label)}</b><span style="font-weight:800">${p}%</span></div><div class="prog" style="margin:6px 0"><i style="width:${p}%"></i></div><div class="row mut" style="font-size:12.5px"><span class="grow">${DLJOB.done}/${DLJOB.total} ${L("ayat","verses")}${DLJOB.fail?` · ${DLJOB.fail} ${L("gagal","failed")}`:""}</span><button class="btn sm red" onclick="DLJOB&&(DLJOB.stop=true)">${L("Henti","Stop")}</button></div></div>`}
+  <div class="mut" style="font-size:12.5px;margin-bottom:4px">${L("Ketik beberapa surah — semuanya akan dimuat turun mengikut giliran. Kemajuan dipaparkan di bahagian atas skrin. Gunakan Wi-Fi dan biarkan app terbuka sehingga selesai. Satu juzuk ±","Tap several surahs — they download in turn. Progress shows at the top of the screen. Use Wi-Fi and keep the app open until done. One juz is about ")}${estMB(240)} MB${L(", seluruh al-Quran ±",", the whole Quran about ")}${Math.round(estMB(6236)/100)/10} GB.</div>
+  <div class="list">${rows}</div>`)}
+function dlStart(k,v){if(!navigator.onLine){toast(L("Perlu internet untuk memuat turun","Internet is needed to download"));return}
+  if((DLJOB&&DLJOB.k===k&&DLJOB.v===v)||DLQ.some(q=>q.k===k&&q.v===v)){toast(L("Sudah dalam senarai muat turun","Already in the download list"));return}
+  const l=ayList(k,v);if(dlCount(l)>=l.length){toast(L("✅ Sudah dimuat turun","✅ Already downloaded"));return}
+  DLQ.push({k,v,rec:S.au.rec});dlRefreshRow(k,v);dlBarUI();if(!DLJOB)dlRun();else toast(L(`⏳ ${dlLabel(k,v)} ditambah ke giliran`,`⏳ ${dlLabel(k,v)} added to the queue`))}
+async function dlRun(){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  try{if(navigator.wakeLock&&!DLWL)DLWL=await navigator.wakeLock.request("screen")}catch(e){}
+  const c=await caches.open(AUC);
+  while(DLQ.length){const q=DLQ.shift();if(q.rec!==S.au.rec)continue;
+    const list=[[1,1],...ayList(q.k,q.v)].filter(([s,a],i,arr)=>arr.findIndex(x=>x[0]===s&&x[1]===a)===i&&!(DLS&&DLS.has(p3(s)+p3(a))));
+    DLJOB={k:q.k,v:q.v,label:dlLabel(q.k,q.v),total:Math.max(1,list.length),done:0,fail:0,stop:false,rec:q.rec};dlRefreshRow(q.k,q.v);dlBarUI();
+    let i=0,firstFails=0;const one=async(s,a)=>{for(const u of auUrls(s,a)){try{const r=await fetch(u,{mode:"cors"});if(r.ok){const b=await r.blob();if(b.size>500){await c.put(auKey(q.rec,s,a),new Response(b,{headers:{"Content-Type":"audio/mpeg"}}));return true}}}catch(e){}}return false};
+    const worker=async()=>{while(i<list.length&&!DLJOB.stop){const [s,a]=list[i++];let ok=await one(s,a);if(!ok&&!DLJOB.stop){await new Promise(r=>setTimeout(r,1500));ok=await one(s,a)}
+      if(ok){DLJOB.done++;DLS&&DLS.add(p3(s)+p3(a))}else{DLJOB.fail++;if(DLJOB.done===0&&++firstFails>=6){DLJOB.stop=true;DLJOB.blocked=true}}dlProgUI()}};
+    await Promise.all([worker(),worker(),worker(),worker()]);
+    const J=DLJOB;DLJOB=null;dlRefreshRow(J.k,J.v);
+    if(J.blocked){DLQ.length=0;toast(L("⚠️ Pelayan audio tidak membenarkan muat turun. Cuba qari lain.","⚠️ The audio server blocked the download. Try another reciter."),5000);break}
+    if(J.stop){DLQ.length=0;toast(L("⏹ Muat turun dihentikan","⏹ Download stopped"));break}
+    toast(J.fail?L(`⬇️ ${J.label}: ${J.done} berjaya, ${J.fail} gagal — ketik semula untuk cuba lagi`,`⬇️ ${J.label}: ${J.done} done, ${J.fail} failed — tap again to retry`):L(`✅ ${J.label} sedia untuk luar talian`,`✅ ${J.label} ready offline`),3500)}
+  DLJOB=null;dlBarUI();try{DLWL&&DLWL.release()}catch(e){}DLWL=null;if(cur==="set")renderOffline()}
+function dlRefreshRow(k,v){const el=document.getElementById(`dlr-${k}-${v}`);if(!el)return;const title=k==="s"?Q.s[v-1][1]:L("Juzuk ","Juz ")+v;const t=document.createElement("div");t.innerHTML=dlRow(k,v,title);el.replaceWith(t.firstElementChild);const c=$("#dlCnt");if(c&&DLS)c.textContent=DLS.size}
+let dlT=0;function dlProgUI(){const now=Date.now();if(now-dlT<250&&DLJOB&&DLJOB.done+DLJOB.fail<DLJOB.total)return;dlT=now;if(DLJOB)dlRefreshRow(DLJOB.k,DLJOB.v);dlBarUI()}
+function dlBarUI(){let el=$("#dlBar");if(!DLJOB&&!DLQ.length){if(el)el.remove();return}
+  if(!el){el=document.createElement("div");el.id="dlBar";document.body.appendChild(el)}
+  const J=DLJOB,p=J?Math.round((J.done+J.fail)/J.total*100):0;
+  el.innerHTML=`<div class="row" style="gap:8px"><span>⬇️</span><div class="grow" style="min-width:0" onclick="dlMenu()"><div style="font-weight:800;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${J?esc(J.label)+" · "+p+"%":L("Menyediakan…","Preparing…")}</div><div style="font-size:11.5px;opacity:.85">${J?`${J.done}/${J.total} ${L("ayat","verses")}`:""}${DLQ.length?` · ${DLQ.length} ${L("lagi dalam giliran","more queued")}`:""}</div><div class="prog" style="height:5px;margin-top:4px;background:rgba(255,255,255,.25)"><i style="width:${p}%;background:#f3cd75"></i></div></div><button onclick="dlCancel()" style="border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:10px;padding:6px 10px;font-weight:700">${L("Henti","Stop")}</button></div>`}
+function dlCancel(){DLQ.length=0;if(DLJOB)DLJOB.stop=true;dlBarUI();if($("#modal").classList.contains("on")&&document.getElementById("dlCnt"))dlMenu()}
 async function dlClear(){if(!confirm(L("Padam semua audio luar talian bagi qari ini?","Delete all offline audio for this reciter?")))return;const c=await caches.open(AUC);for(const r of await c.keys()){if(r.url.includes(`/_audio/${S.au.rec}/`))await c.delete(r)}await dlScan();dlMenu();toast(L("Audio dipadam","Audio deleted"))}
 async function offlineStatus(){const st={core:false,tr:{},au:0};try{const ks=await caches.keys();for(const k of ks){if(!k.startsWith("jomngaji"))continue;const c=await caches.open(k);if(await c.match("./quran.json")||await c.match(new URL("quran.json",location.href).href))st.core=true;for(const l of Object.keys(TR))if(await c.match(new URL("tr/"+l+".json",location.href).href))st.tr[l]=true}st.au=(await dlScan()).size}catch(e){}return st}
 async function renderOffline(){const el=$("#offCard");if(!el)return;const st=await offlineStatus();const row=(ok,t,btn="")=>`<div class="row" style="padding:7px 0;border-bottom:1px solid var(--line)"><span>${ok?"✅":"⬜"}</span><div class="grow" style="font-size:14.5px">${t}</div>${btn}</div>`;
